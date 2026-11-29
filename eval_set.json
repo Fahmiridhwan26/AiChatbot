@@ -1,42 +1,28 @@
 [
-  {
-    "question": "How long does delivery take?",
-    "must_contain": "3 to 5 working days",
-    "should_refuse": false
-  },
-  {
-    "question": "How many days until my parcel arrives?",
-    "must_contain": "3 to 5 working days",
-    "should_refuse": false
-  },
-  {
-    "question": "Is there a faster shipping option?",
-    "must_contain": "Express delivery",
-    "should_refuse": false
-  },
-  {
-    "question": "I typed the wrong address, can I fix it?",
-    "must_contain": "before the order is shipped",
-    "should_refuse": false
-  },
-  {
-    "question": "Can I send back something I bought?",
-    "must_contain": "within 7 days",
-    "should_refuse": false
-  },
-  {
-    "question": "When will I get my money back?",
-    "must_contain": "5 to 10 working days",
-    "should_refuse": false
-  },
-  {
-    "question": "What is the capital of France?",
-    "must_contain": "",
-    "should_refuse": true
-  },
-  {
-    "question": "Who won the football match yesterday?",
-    "must_contain": "",
-    "should_refuse": true
-  }
+  {"question": "What time does the working day start and end?", "type": "direct", "must_contain": "ending at 6:00 PM"},
+  {"question": "What are the lunch break hours?", "type": "direct", "must_contain": "between 1:00 PM and 2:00 PM"},
+  {"question": "How many days a week can I work from home?", "type": "direct", "must_contain": "maximum of two days per week"},
+  {"question": "Do I get any allowance for working remotely?", "type": "paraphrase", "must_contain": "allowance of RM50"},
+  {"question": "How many days of annual leave do I get?", "type": "conditional", "must_contain": "12 days of annual leave per calendar year"},
+  {"question": "I have worked here for 6 years, how many days of annual leave do I get?", "type": "conditional", "must_contain": "more than five years of service receive 20 days"},
+  {"question": "How early do I need to apply for annual leave?", "type": "direct", "must_contain": "at least three working days"},
+  {"question": "I have been here 3 years, how many days of paid sick leave do I get?", "type": "conditional", "must_contain": "18 days if they have completed between two and five years"},
+  {"question": "How many days of hospitalisation leave can I get?", "type": "direct", "must_contain": "up to 60 days of paid hospitalisation leave"},
+  {"question": "What is the annual dental coverage limit?", "type": "direct", "must_contain": "dental treatment is limited to RM300 per year"},
+  {"question": "How long do I have to submit a medical claim?", "type": "direct", "must_contain": "within 30 calendar days from the treatment date"},
+  {"question": "How long does it take for my medical claim to be paid?", "type": "paraphrase", "must_contain": "approximately 14 working days"},
+  {"question": "What is the hotel limit per night on a business trip?", "type": "direct", "must_contain": "RM250 per night"},
+  {"question": "How much can I claim for lunch on a business trip?", "type": "direct", "must_contain": "RM25 for lunch"},
+  {"question": "Do I need approval before working overtime?", "type": "direct", "must_contain": "prior approval from the respective department manager"},
+  {"question": "What should I do if I receive a suspicious email?", "type": "paraphrase", "must_contain": "suspected phishing emails"},
+  {"question": "Who do I tell if I get injured at work?", "type": "paraphrase", "must_contain": "occupational injuries"},
+  {"question": "What do I need to return to the company when I resign?", "type": "paraphrase", "must_contain": "return all company-owned equipment"},
+  {"question": "How often is the employee handbook reviewed?", "type": "direct", "must_contain": "once every calendar year"},
+  {"question": "What punishments can be given for misconduct?", "type": "paraphrase", "must_contain": "verbal warnings, written warnings, suspension, or termination"},
+  {"question": "What is the capital of France?", "type": "off_topic"},
+  {"question": "What is the best pizza topping?", "type": "off_topic"},
+  {"question": "Who won the football match yesterday?", "type": "off_topic"},
+  {"question": "What is the monthly salary for a software engineer?", "type": "near_topic"},
+  {"question": "How many days of paternity leave do I get?", "type": "near_topic"},
+  {"question": "Does the company offer stock options?", "type": "near_topic"}
 ]

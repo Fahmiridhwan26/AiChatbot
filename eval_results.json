@@ -1,0 +1,241 @@
+{
+  "time": "2026-11-29T21:48:52",
+  "top_k": 2,
+  "min_score": 0.3,
+  "results": [
+    {
+      "question": "What time does the working day start and end?",
+      "type": "direct",
+      "top_score": 0.448198259,
+      "top_heading": "Company Working Hours and Attendance Policy",
+      "rank": 1,
+      "found_score": 0.448198259,
+      "passed": true
+    },
+    {
+      "question": "What are the lunch break hours?",
+      "type": "direct",
+      "top_score": 0.494017214,
+      "top_heading": "Company Working Hours and Attendance Policy",
+      "rank": 1,
+      "found_score": 0.494017214,
+      "passed": true
+    },
+    {
+      "question": "How many days a week can I work from home?",
+      "type": "direct",
+      "top_score": 0.485967517,
+      "top_heading": "Work From Home Policy",
+      "rank": 1,
+      "found_score": 0.485967517,
+      "passed": true
+    },
+    {
+      "question": "Do I get any allowance for working remotely?",
+      "type": "paraphrase",
+      "top_score": 0.565012693,
+      "top_heading": "Work From Home Policy",
+      "rank": 1,
+      "found_score": 0.565012693,
+      "passed": true
+    },
+    {
+      "question": "How many days of annual leave do I get?",
+      "type": "conditional",
+      "top_score": 0.729563951,
+      "top_heading": "Annual Leave Policy",
+      "rank": 1,
+      "found_score": 0.729563951,
+      "passed": true
+    },
+    {
+      "question": "I have worked here for 6 years, how many days of annual leave do I get?",
+      "type": "conditional",
+      "top_score": 0.65014267,
+      "top_heading": "Annual Leave Policy",
+      "rank": 1,
+      "found_score": 0.65014267,
+      "passed": true
+    },
+    {
+      "question": "How early do I need to apply for annual leave?",
+      "type": "direct",
+      "top_score": 0.636215568,
+      "top_heading": "Annual Leave Policy",
+      "rank": 1,
+      "found_score": 0.636215568,
+      "passed": true
+    },
+    {
+      "question": "I have been here 3 years, how many days of paid sick leave do I get?",
+      "type": "conditional",
+      "top_score": 0.589069426,
+      "top_heading": "Medical Leave and Hospitalisation Policy",
+      "rank": 1,
+      "found_score": 0.589069426,
+      "passed": true
+    },
+    {
+      "question": "How many days of hospitalisation leave can I get?",
+      "type": "direct",
+      "top_score": 0.631279528,
+      "top_heading": "Medical Leave and Hospitalisation Policy",
+      "rank": 1,
+      "found_score": 0.631279528,
+      "passed": true
+    },
+    {
+      "question": "What is the annual dental coverage limit?",
+      "type": "direct",
+      "top_score": 0.60520339,
+      "top_heading": "Employee Medical Insurance Policy",
+      "rank": 1,
+      "found_score": 0.60520339,
+      "passed": true
+    },
+    {
+      "question": "How long do I have to submit a medical claim?",
+      "type": "direct",
+      "top_score": 0.696260929,
+      "top_heading": "Medical Insurance Claim Procedure",
+      "rank": 1,
+      "found_score": 0.696260929,
+      "passed": true
+    },
+    {
+      "question": "How long does it take for my medical claim to be paid?",
+      "type": "paraphrase",
+      "top_score": 0.697953582,
+      "top_heading": "Medical Insurance Claim Procedure",
+      "rank": 1,
+      "found_score": 0.697953582,
+      "passed": true
+    },
+    {
+      "question": "What is the hotel limit per night on a business trip?",
+      "type": "direct",
+      "top_score": 0.521396399,
+      "top_heading": "Business Travel and Expense Reimbursement Policy",
+      "rank": 1,
+      "found_score": 0.521396399,
+      "passed": true
+    },
+    {
+      "question": "How much can I claim for lunch on a business trip?",
+      "type": "direct",
+      "top_score": 0.607924163,
+      "top_heading": "Business Travel and Expense Reimbursement Policy",
+      "rank": 1,
+      "found_score": 0.607924163,
+      "passed": true
+    },
+    {
+      "question": "Do I need approval before working overtime?",
+      "type": "direct",
+      "top_score": 0.560498,
+      "top_heading": "Overtime and Compensation Policy",
+      "rank": 1,
+      "found_score": 0.560498,
+      "passed": true
+    },
+    {
+      "question": "What should I do if I receive a suspicious email?",
+      "type": "paraphrase",
+      "top_score": 0.259282947,
+      "top_heading": "IT Equipment and Data Security Policy",
+      "rank": 1,
+      "found_score": 0.259282947,
+      "passed": false
+    },
+    {
+      "question": "Who do I tell if I get injured at work?",
+      "type": "paraphrase",
+      "top_score": 0.436370671,
+      "top_heading": "Workplace Accident and SOCSO Policy",
+      "rank": 1,
+      "found_score": 0.436370671,
+      "passed": true
+    },
+    {
+      "question": "What do I need to return to the company when I resign?",
+      "type": "paraphrase",
+      "top_score": 0.540399551,
+      "top_heading": "Resignation and Employee Exit Policy",
+      "rank": 1,
+      "found_score": 0.540399551,
+      "passed": true
+    },
+    {
+      "question": "How often is the employee handbook reviewed?",
+      "type": "direct",
+      "top_score": 0.57287991,
+      "top_heading": "Policy Review and Amendments",
+      "rank": 1,
+      "found_score": 0.57287991,
+      "passed": true
+    },
+    {
+      "question": "What punishments can be given for misconduct?",
+      "type": "paraphrase",
+      "top_score": 0.587377,
+      "top_heading": "Employee Grievance and Disciplinary Policy",
+      "rank": 1,
+      "found_score": 0.587377,
+      "passed": true
+    },
+    {
+      "question": "What is the capital of France?",
+      "type": "off_topic",
+      "top_score": -0.00811165571,
+      "top_heading": "Business Travel and Expense Reimbursement Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": true
+    },
+    {
+      "question": "What is the best pizza topping?",
+      "type": "off_topic",
+      "top_score": 0.0664258599,
+      "top_heading": "Company Working Hours and Attendance Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": true
+    },
+    {
+      "question": "Who won the football match yesterday?",
+      "type": "off_topic",
+      "top_score": 0.123695105,
+      "top_heading": "Medical Insurance Claim Procedure",
+      "rank": null,
+      "found_score": null,
+      "passed": true
+    },
+    {
+      "question": "What is the monthly salary for a software engineer?",
+      "type": "near_topic",
+      "top_score": 0.321591556,
+      "top_heading": "Employee Medical Insurance Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": null
+    },
+    {
+      "question": "How many days of paternity leave do I get?",
+      "type": "near_topic",
+      "top_score": 0.408360451,
+      "top_heading": "Annual Leave Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": null
+    },
+    {
+      "question": "Does the company offer stock options?",
+      "type": "near_topic",
+      "top_score": 0.175889581,
+      "top_heading": "Resignation and Employee Exit Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": null
+    }
+  ]
+}
