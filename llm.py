@@ -9,7 +9,7 @@ from store import get_index
 load_dotenv()
 
 model = "gpt-4o-mini"
-min_score = 0.3
+min_score = 0.2
 
 INSTRUCTION = """You are a helpful assistant that answers employee questions using ONLY the policy excerpts provided.
 

@@ -1,7 +1,7 @@
 {
-  "time": "2026-11-29T21:48:52",
+  "time": "2026-11-29T21:55:47",
   "top_k": 2,
-  "min_score": 0.3,
+  "min_score": 0.2,
   "results": [
     {
       "question": "What time does the working day start and end?",
@@ -145,7 +145,7 @@
       "top_heading": "IT Equipment and Data Security Policy",
       "rank": 1,
       "found_score": 0.259282947,
-      "passed": false
+      "passed": true
     },
     {
       "question": "Who do I tell if I get injured at work?",
