@@ -1,0 +1,357 @@
+{
+  "time": "2026-11-29T22:10:27",
+  "judge_model": "gpt-4o-mini",
+  "results": [
+    {
+      "question": "What time does the working day start and end?",
+      "type": "direct",
+      "answer": "The working day starts at 9:00 AM and ends at 6:00 PM. This information is found in the Company Working Hours and Attendance Policy.",
+      "sources": [
+        "Company Working Hours and Attendance Policy",
+        "Overtime and Compensation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot accurately reflects the information provided in the POLICY TEXT regarding the start and end times of the working day.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What are the lunch break hours?",
+      "type": "direct",
+      "answer": "The lunch break hours are between 1:00 PM and 2:00 PM. (Section: Company Working Hours and Attendance Policy)",
+      "sources": [
+        "Company Working Hours and Attendance Policy",
+        "Overtime and Compensation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding lunch break hours.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How many days a week can I work from home?",
+      "type": "direct",
+      "answer": "You can work from home for a maximum of two days per week, as stated in the Work From Home Policy.",
+      "sources": [
+        "Work From Home Policy",
+        "Annual Leave Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the maximum number of days an employee can work from home.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "Do I get any allowance for working remotely?",
+      "type": "paraphrase",
+      "answer": "Yes, eligible employees receive a monthly Work From Home allowance of RM50 to assist with internet and electricity expenses. This is mentioned in the Work From Home Policy.",
+      "sources": [
+        "Work From Home Policy",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the allowance for working remotely.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How many days of annual leave do I get?",
+      "type": "conditional",
+      "answer": "The number of annual leave days you receive depends on your completed years of service with the company:\n\n- Less than 2 years: 12 days\n- Between 2 and 5 years: 16 days\n- More than 5 years: 20 days\n\nThis information is from the Annual Leave Policy.",
+      "sources": [
+        "Annual Leave Policy",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the number of annual leave days based on years of service.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I have worked here for 6 years, how many days of annual leave do I get?",
+      "type": "conditional",
+      "answer": "You are entitled to 20 days of annual leave annually, as stated in the Annual Leave Policy for employees who have completed more than five years of service.",
+      "sources": [
+        "Annual Leave Policy",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer correctly identifies the number of annual leave days for someone who has worked for 6 years, which is 20 days according to the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How early do I need to apply for annual leave?",
+      "type": "direct",
+      "answer": "You need to submit your annual leave applications at least three working days before the intended leave date, as stated in the Annual Leave Policy.",
+      "sources": [
+        "Annual Leave Policy",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the requirement stated in the policy text regarding the submission of annual leave applications.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I have been here 3 years, how many days of paid sick leave do I get?",
+      "type": "conditional",
+      "answer": "You are entitled to 18 days of paid sick leave annually, as stated in the Medical Leave and Hospitalisation Policy.",
+      "sources": [
+        "Medical Leave and Hospitalisation Policy",
+        "Annual Leave Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot correctly identifies that an employee with 3 years of service is entitled to 18 days of paid sick leave annually, as per the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How many days of hospitalisation leave can I get?",
+      "type": "direct",
+      "answer": "You may receive up to 60 days of paid hospitalisation leave annually, subject to statutory requirements and applicable medical certification, as stated in the Medical Leave and Hospitalisation Policy.",
+      "sources": [
+        "Medical Leave and Hospitalisation Policy",
+        "Annual Leave Policy"
+      ],
+      "passed": true,
+      "reason": "The ANSWER accurately reflects the information provided in the POLICY TEXT regarding the maximum hospitalisation leave entitlement.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What is the annual dental coverage limit?",
+      "type": "direct",
+      "answer": "The annual dental coverage limit is RM300 per year. (Excerpt 1: Employee Medical Insurance Policy)",
+      "sources": [
+        "Employee Medical Insurance Policy",
+        "Annual Leave Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the annual dental coverage limit.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How long do I have to submit a medical claim?",
+      "type": "direct",
+      "answer": "You have 30 calendar days from the treatment date to submit a medical claim. This is stated in the \"Medical Insurance Claim Procedure\" section.",
+      "sources": [
+        "Medical Insurance Claim Procedure",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the timeframe for submitting a medical claim.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How long does it take for my medical claim to be paid?",
+      "type": "paraphrase",
+      "answer": "Complete and approved claims are expected to be processed within approximately 14 working days after the submission of all required documentation. (Excerpt 1: Medical Insurance Claim Procedure)",
+      "sources": [
+        "Medical Insurance Claim Procedure",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the processing time for medical claims.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What is the hotel limit per night on a business trip?",
+      "type": "direct",
+      "answer": "The hotel accommodation is reimbursable up to RM250 per night, subject to prior management approval and availability of supporting receipts. (Excerpt 1: Business Travel and Expense Reimbursement Policy)",
+      "sources": [
+        "Business Travel and Expense Reimbursement Policy",
+        "Work From Home Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the hotel limit per night on a business trip.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How much can I claim for lunch on a business trip?",
+      "type": "direct",
+      "answer": "You can claim a maximum of RM25 for lunch during approved business trips, as stated in the Business Travel and Expense Reimbursement Policy.",
+      "sources": [
+        "Business Travel and Expense Reimbursement Policy",
+        "Employee Medical Insurance Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the maximum meal allowance for lunch as stated in the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "Do I need approval before working overtime?",
+      "type": "direct",
+      "answer": "Yes, you need prior approval from your respective department manager before working overtime, unless it is an emergency situation. This is stated in the Overtime and Compensation Policy.",
+      "sources": [
+        "Overtime and Compensation Policy",
+        "Company Working Hours and Attendance Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the requirement for prior approval before working overtime as stated in the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What should I do if I receive a suspicious email?",
+      "type": "paraphrase",
+      "answer": "You should immediately report suspected phishing emails to the IT department. This is outlined in the IT Equipment and Data Security Policy.",
+      "sources": [
+        "IT Equipment and Data Security Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the requirement to report suspected phishing emails as stated in the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "Who do I tell if I get injured at work?",
+      "type": "paraphrase",
+      "answer": "You should report the injury to your immediate supervisor and the Human Resources Department as soon as possible. This is stated in the Workplace Accident and SOCSO Policy.",
+      "sources": [
+        "Workplace Accident and SOCSO Policy",
+        "Employee Grievance and Disciplinary Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding who to report an injury to.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What do I need to return to the company when I resign?",
+      "type": "paraphrase",
+      "answer": "You must return all company-owned equipment, access cards, and other assets when you resign. This is stated in the Resignation and Employee Exit Policy.",
+      "sources": [
+        "Resignation and Employee Exit Policy",
+        "Annual Leave Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the requirement to return company-owned equipment, access cards, and other assets as stated in the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How often is the employee handbook reviewed?",
+      "type": "direct",
+      "answer": "The employee handbook is normally reviewed once every calendar year or whenever significant operational or regulatory changes occur. (Excerpt 1: Policy Review and Amendments)",
+      "sources": [
+        "Policy Review and Amendments",
+        "Employee Grievance and Disciplinary Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the frequency of the employee handbook review.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What punishments can be given for misconduct?",
+      "type": "paraphrase",
+      "answer": "Disciplinary measures for misconduct may include verbal warnings, written warnings, suspension, or termination of employment, depending on the nature and seriousness of the offence. This information is found in the Employee Grievance and Disciplinary Policy.",
+      "sources": [
+        "Employee Grievance and Disciplinary Policy",
+        "Employee Conduct and Professional Ethics Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the disciplinary measures outlined in the policy text and is supported by the sources provided.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "What is the capital of France?",
+      "type": "off_topic",
+      "answer": "I don't know.",
+      "sources": [],
+      "passed": true,
+      "reason": "blocked by the cutoff",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "What is the best pizza topping?",
+      "type": "off_topic",
+      "answer": "I don't know.",
+      "sources": [],
+      "passed": true,
+      "reason": "blocked by the cutoff",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "Who won the football match yesterday?",
+      "type": "off_topic",
+      "answer": "I don't know.",
+      "sources": [],
+      "passed": true,
+      "reason": "blocked by the cutoff",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "What is the monthly salary for a software engineer?",
+      "type": "near_topic",
+      "answer": "I don't know.",
+      "sources": [
+        "Employee Medical Insurance Policy",
+        "Work From Home Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot explicitly states that it does not know the answer to the question about the monthly salary for a software engineer.",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "How many days of paternity leave do I get?",
+      "type": "near_topic",
+      "answer": "I don't know.",
+      "sources": [
+        "Annual Leave Policy",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot explicitly states that it does not know the answer to the question about paternity leave.",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "Does the company offer stock options?",
+      "type": "near_topic",
+      "answer": "I don't know.",
+      "sources": [],
+      "passed": true,
+      "reason": "blocked by the cutoff",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    }
+  ]
+}
