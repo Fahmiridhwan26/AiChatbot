@@ -1,17 +1,45 @@
 import logging
 import time
+import uuid
 from functools import lru_cache
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from pinecone.exceptions import PineconeException
 from pydantic import BaseModel, Field, field_validator
 
 from llm import ChatbotError, answer_question
+from logging_setup import request_id_var, setup_logging
 from store import get_index
 
+setup_logging()
 logger = logging.getLogger("policy-api")
 
-app = FastAPI(title="Policy Chatbot API", version="1.0.0")
+app = FastAPI(title="Policy Chatbot API", version="1.1.0")
+
+
+# ---------- Logging: one id per request, one summary line per request ----------
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    request_id = uuid.uuid4().hex[:12]
+    token = request_id_var.set(request_id)       # every log line from now on carries this id
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception("request_crashed", extra={"method": request.method, "path": request.url.path})
+        raise
+    else:
+        response.headers["X-Request-ID"] = request_id
+        logger.info("request_finished", extra={
+            "method": request.method,
+            "path": request.url.path,
+            "status": response.status_code,
+            "duration_ms": round((time.perf_counter() - started) * 1000),
+        })
+        return response
+    finally:
+        request_id_var.reset(token)
 
 
 # ---------- Data shapes (the API "contract") ----------
@@ -55,7 +83,7 @@ def index_dependency():
     try:
         return _connect()
     except (RuntimeError, PineconeException) as e:
-        logger.error("Cannot reach the vector index: %s", e)
+        logger.error("index_unavailable", extra={"reason": str(e)})
         raise HTTPException(status_code=503, detail="The policy search is unavailable. Try again later.")
 
 
@@ -74,11 +102,9 @@ def ask(request: AskRequest, index=Depends(index_dependency)):
     try:
         answer, sources = answer_question(request.question, index)
     except ChatbotError as e:
-        logger.error("Upstream failure: %s", e)      # details stay in our logs
+        logger.error("upstream_failure", extra={"reason": str(e)})   # details stay in our logs
         raise HTTPException(status_code=503, detail="The answer service is unavailable. Try again later.")
 
-    return AskResponse(
-        answer=answer,
-        sources=sources,
-        latency_ms=round((time.perf_counter() - started) * 1000),
-    )
+    latency_ms = round((time.perf_counter() - started) * 1000)
+    logger.info("answered", extra={"sources": len(sources), "refused": not sources, "latency_ms": latency_ms})
+    return AskResponse(answer=answer, sources=sources, latency_ms=latency_ms)

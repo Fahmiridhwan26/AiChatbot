@@ -17,3 +17,5 @@ venv/
 
 # Editor
 .vscode/
+
+logs/
