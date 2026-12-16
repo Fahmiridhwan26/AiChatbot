@@ -8,7 +8,7 @@ from openai import OpenAI, OpenAIError
 
 from chunker import chunk_documents
 from evaluate import ANSWERABLE, load_eval_set
-from llm import answer_question
+from llm import ChatbotError, answer_question
 from loader import load_all_documents
 from store import get_index
 
@@ -139,7 +139,11 @@ if __name__ == "__main__":
     print(f"Judging {len(eval_set)} questions (chatbot: llm.py, judge: {JUDGE_MODEL})\n")
     records = []
     for item in eval_set:
-        answer, sources = answer_question(item["question"], index)
+        try:
+            answer, sources = answer_question(item["question"], index)
+        except ChatbotError as e:
+            print(f"Error occurred while answering question '{item['question']}': {e}")
+            continue
         gold = find_gold_chunk(item, chunks) if item["type"] in ANSWERABLE else None
         verdict = judge_item(client, item, answer, sources, gold)
 

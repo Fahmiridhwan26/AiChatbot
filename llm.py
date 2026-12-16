@@ -19,6 +19,10 @@ Rules:
 3. Only reply "I don't know." if the excerpts do not cover the topic at all.
 Keep answers short and clear."""
 
+class ChatbotError(Exception):
+    """Something outside our code failed (Pinecone, OpenAI, missing key).
+    Callers decide how to show it: the API turns it into HTTP 503."""
+
 def build_prompt(question, results):
     excerpts = ""
     for i, r in enumerate(results, start=1):
@@ -28,18 +32,18 @@ def build_prompt(question, results):
 
 
 def answer_question(question, index):
-    """Return (answer_text, sources_used)."""
+    """Return (answer_text, sources_used). Raises ChatbotError if a service fails."""
     try:
         results = retrieve(question, index, top_k=2)
     except PineconeException as e:
-        return f"Error searching the policy: {e}", []
+        raise ChatbotError(f"Pinecone search failed: {e}") from e
 
     good = [r for r in results if r["score"] >= min_score]
     if not good:
-        return "I don't know.", []
+        raise ChatbotError("No relevant policy excerpts found.")
 
     if not os.getenv("OPENAI_API_KEY"):
-        return "Error: OPENAI_API_KEY is not set in the environment variables.", []
+        raise ChatbotError("OPENAI_API_KEY is not set in the environment variables.")
 
     try:
         client = OpenAI()
@@ -56,7 +60,7 @@ def answer_question(question, index):
         answer = response.choices[0].message.content.strip()
         return answer, good
     except OpenAIError as e:
-        return f"Error: {e}", []
+        raise ChatbotError(f"OpenAI request failed: {e}") from e
 
 
 if __name__ == "__main__":
@@ -68,7 +72,12 @@ if __name__ == "__main__":
         if question.lower() == "quit":
             break
 
-        answer, sources = answer_question(question, index)
+        try:
+            answer, sources = answer_question(question, index)
+        except ChatbotError as e:
+            print(f"\nSorry, something went wrong: {e}\n")
+            continue
+
         print(f"\nAnswer: {answer}\n")
         if sources:
             print("Sources:")
