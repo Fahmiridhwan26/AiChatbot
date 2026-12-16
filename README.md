@@ -191,8 +191,20 @@ Quality is measured, not assumed. `eval_set.json` has 26 questions:
 | Run | Setting | Result |
 |---|---|---|
 | Retrieval, first run | `min_score = 0.3` | 19/20 answerable found at rank 1; 3/3 off-topic refused |
-| Retrieval, after tuning | `min_score = 0.2` | **[TODO: paste your latest `evaluate.py` summary, for example 20/20 and 3/3]** |
-| Answers, LLM judge | `gpt-4o-mini` judge | **[TODO: paste your latest `judge_eval.py` summary]** |
+| Retrieval, after tuning | `min_score = 0.2` | **Answerable questions, correct chunk found: 20/20
+Answerable questions, correct chunk ranked first: 20/20
+  direct      : 11/11
+  paraphrase  : 6/6
+  conditional : 3/3
+Off-topic correctly refused: 3/3
+Near-topic (not in the policy): 2/3 scored above the cutoff, so the LLM must refuse them** |
+| Answers, LLM judge | `gpt-4o-mini` judge | **direct      : 11/11
+paraphrase  : 6/6
+conditional : 3/3
+off_topic   : 3/3
+near_topic  : 3/3
+Faithful answers (answerable): 20/20
+Correct answers (answerable):  20/20** |
 
 The one early miss ("What should I do if I receive a suspicious email?", score 0.26) was a vocabulary gap: the policy says "phishing". Lowering the cutoff from 0.3 to 0.2 fixed it while keeping every off-topic question refused.
 
