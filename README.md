@@ -192,12 +192,7 @@ Quality is measured, not assumed. `eval_set.json` has 26 questions:
 |---|---|---|
 | Retrieval, first run | `min_score = 0.3` | 19/20 answerable found at rank 1; 3/3 off-topic refused |
 | Retrieval, after tuning | `min_score = 0.2` | **[Answerable questions, correct chunk found: 20/20
-Answerable questions, correct chunk ranked first: 20/20
-  direct      : 11/11
-  paraphrase  : 6/6
-  conditional : 3/3
-Off-topic correctly refused: 3/3
-Near-topic (not in the policy): 2/3 scored above the cutoff, so the LLM must refuse them**] |
+Answerable questions, correct chunk ranked first: 20/20 direct      : 11/11 paraphrase  : 6/6 conditional : 3/3 Off-topic correctly refused: 3/3 Near-topic (not in the policy): 2/3 scored above the cutoff, so the LLM must refuse them**] |
 | Answers, LLM judge | `gpt-4o-mini` judge | **direct      : 11/11
 paraphrase  : 6/6
 conditional : 3/3
