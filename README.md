@@ -186,29 +186,34 @@ Quality is measured, not assumed. `eval_set.json` has 26 questions:
 
 **2. Answer evaluation (`judge_eval.py`)** sends the chatbot's real answers to a second LLM acting as a judge, which scores each answer for *faithfulness* (only claims supported by the retrieved sources) and *correctness* (matches the policy). Near-topic questions pass only if the bot refuses. The judge runs at temperature 0 and returns JSON.
 
-##Results
+### Results
 
-Latest run: min_score = 0.2, top_k = 2, 26 questions.
+Latest run: `min_score = 0.2`, `top_k = 2`, 26 questions.
 
-Question type	Retrieval check (evaluate.py)	Answer check (judge_eval.py)
-Direct (11)	11/11	11/11
-Paraphrase (6)	6/6	6/6
-Conditional (3)	3/3	3/3
-Off-topic (3)	3/3 refused by the cutoff	3/3 refused
-Near-topic (3)	not scored (2 of 3 passed the cutoff, so the LLM had to refuse)	3/3 refused
-Overall metric	Result
-Correct chunk retrieved (answerable questions)	20/20
-Correct chunk ranked first	20/20
-Faithful answers (answerable questions)	20/20
-Correct answers (answerable questions)	20/20
+| Question type | Retrieval check (`evaluate.py`) | Answer check (`judge_eval.py`) |
+|---|---|---|
+| Direct (11) | 11/11 | 11/11 |
+| Paraphrase (6) | 6/6 | 6/6 |
+| Conditional (3) | 3/3 | 3/3 |
+| Off-topic (3) | 3/3 refused by the cutoff | 3/3 refused |
+| Near-topic (3) | not scored (2 of 3 passed the cutoff, so the LLM had to refuse) | 3/3 refused |
+
+| Overall metric | Result |
+|---|---|
+| Correct chunk retrieved (answerable questions) | 20/20 |
+| Correct chunk ranked first | 20/20 |
+| Faithful answers (answerable questions) | 20/20 |
+| Correct answers (answerable questions) | 20/20 |
 
 How the cutoff change affected retrieval:
 
-Run	min_score	Answerable found	Off-topic refused
-First run	0.3	19/20	3/3
-After tuning	0.2	20/20	3/3
+| Run | `min_score` | Answerable found | Off-topic refused |
+|---|---|---|---|
+| First run | 0.3 | 19/20 | 3/3 |
+| After tuning | 0.2 | 20/20 | 3/3 |
 
 The one early miss ("What should I do if I receive a suspicious email?", score 0.26) was a vocabulary gap: the policy says "phishing". Lowering the cutoff from 0.3 to 0.2 fixed it while keeping every off-topic question refused.
+
 ```bash
 uv run python evaluate.py      # retrieval
 uv run python judge_eval.py    # end-to-end answers (uses the OpenAI API)
