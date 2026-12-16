@@ -1,17 +1,17 @@
 {
-  "time": "2026-11-29T22:10:27",
+  "time": "2026-12-16T13:52:51",
   "judge_model": "gpt-4o-mini",
   "results": [
     {
       "question": "What time does the working day start and end?",
       "type": "direct",
-      "answer": "The working day starts at 9:00 AM and ends at 6:00 PM. This information is found in the Company Working Hours and Attendance Policy.",
+      "answer": "The working day starts at 9:00 AM and ends at 6:00 PM. (Company Working Hours and Attendance Policy)",
       "sources": [
         "Company Working Hours and Attendance Policy",
         "Overtime and Compensation Policy"
       ],
       "passed": true,
-      "reason": "The chatbot accurately reflects the information provided in the POLICY TEXT regarding the start and end times of the working day.",
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the start and end times of the working day.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -61,13 +61,13 @@
     {
       "question": "How many days of annual leave do I get?",
       "type": "conditional",
-      "answer": "The number of annual leave days you receive depends on your completed years of service with the company:\n\n- Less than 2 years: 12 days\n- Between 2 and 5 years: 16 days\n- More than 5 years: 20 days\n\nThis information is from the Annual Leave Policy.",
+      "answer": "The number of annual leave days you receive depends on your completed years of service with the company:\n\n- Less than 2 years: 12 days\n- Between 2 and 5 years: 16 days\n- More than 5 years: 20 days\n\n(See Annual Leave Policy)",
       "sources": [
         "Annual Leave Policy",
         "Medical Leave and Hospitalisation Policy"
       ],
       "passed": true,
-      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the number of annual leave days based on years of service.",
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding annual leave based on years of service.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -81,7 +81,7 @@
         "Medical Leave and Hospitalisation Policy"
       ],
       "passed": true,
-      "reason": "The chatbot's answer correctly identifies the number of annual leave days for someone who has worked for 6 years, which is 20 days according to the policy text.",
+      "reason": "The chatbot's answer correctly states that employees who have completed more than five years of service receive 20 days of annual leave, which aligns with the policy text.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -89,13 +89,13 @@
     {
       "question": "How early do I need to apply for annual leave?",
       "type": "direct",
-      "answer": "You need to submit your annual leave applications at least three working days before the intended leave date, as stated in the Annual Leave Policy.",
+      "answer": "You need to submit your annual leave applications at least three working days before the intended leave date. This is stated in the Annual Leave Policy.",
       "sources": [
         "Annual Leave Policy",
         "Medical Leave and Hospitalisation Policy"
       ],
       "passed": true,
-      "reason": "The chatbot's answer accurately reflects the requirement stated in the policy text regarding the submission of annual leave applications.",
+      "reason": "The chatbot's answer accurately reflects the requirement to submit annual leave applications at least three working days in advance, as stated in the policy text.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -109,7 +109,7 @@
         "Annual Leave Policy"
       ],
       "passed": true,
-      "reason": "The chatbot correctly identifies that an employee with 3 years of service is entitled to 18 days of paid sick leave annually, as per the policy text.",
+      "reason": "The chatbot accurately states that an employee with 3 years of service is entitled to 18 days of paid sick leave annually, which is supported by the policy text.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -123,7 +123,7 @@
         "Annual Leave Policy"
       ],
       "passed": true,
-      "reason": "The ANSWER accurately reflects the information provided in the POLICY TEXT regarding the maximum hospitalisation leave entitlement.",
+      "reason": "The ANSWER accurately reflects the information provided in the POLICY TEXT regarding the maximum number of hospitalisation leave days.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -131,7 +131,7 @@
     {
       "question": "What is the annual dental coverage limit?",
       "type": "direct",
-      "answer": "The annual dental coverage limit is RM300 per year. (Excerpt 1: Employee Medical Insurance Policy)",
+      "answer": "The annual dental coverage limit is RM300 per year. This information is found in the Employee Medical Insurance Policy.",
       "sources": [
         "Employee Medical Insurance Policy",
         "Annual Leave Policy"
@@ -159,7 +159,7 @@
     {
       "question": "How long does it take for my medical claim to be paid?",
       "type": "paraphrase",
-      "answer": "Complete and approved claims are expected to be processed within approximately 14 working days after the submission of all required documentation. (Excerpt 1: Medical Insurance Claim Procedure)",
+      "answer": "It takes approximately 14 working days for complete and approved medical claims to be processed after the submission of all required documentation. This information is found in the \"Medical Insurance Claim Procedure\" section.",
       "sources": [
         "Medical Insurance Claim Procedure",
         "Medical Leave and Hospitalisation Policy"
@@ -228,13 +228,13 @@
     {
       "question": "Who do I tell if I get injured at work?",
       "type": "paraphrase",
-      "answer": "You should report the injury to your immediate supervisor and the Human Resources Department as soon as possible. This is stated in the Workplace Accident and SOCSO Policy.",
+      "answer": "You should report workplace accidents, occupational injuries, or incidents involving potential safety hazards to your immediate supervisors and the Human Resources Department as soon as possible. This is outlined in the Workplace Accident and SOCSO Policy.",
       "sources": [
         "Workplace Accident and SOCSO Policy",
         "Employee Grievance and Disciplinary Policy"
       ],
       "passed": true,
-      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding who to report an injury to.",
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding who to report injuries to.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -242,13 +242,13 @@
     {
       "question": "What do I need to return to the company when I resign?",
       "type": "paraphrase",
-      "answer": "You must return all company-owned equipment, access cards, and other assets when you resign. This is stated in the Resignation and Employee Exit Policy.",
+      "answer": "You must return all company-owned equipment, access cards, and other assets. This is outlined in the Resignation and Employee Exit Policy.",
       "sources": [
         "Resignation and Employee Exit Policy",
         "Annual Leave Policy"
       ],
       "passed": true,
-      "reason": "The chatbot's answer accurately reflects the requirement to return company-owned equipment, access cards, and other assets as stated in the policy text.",
+      "reason": "The ANSWER accurately reflects the requirements stated in the POLICY TEXT regarding the return of company-owned equipment and assets upon resignation.",
       "faithful": true,
       "correct": true,
       "refused": null
@@ -256,7 +256,7 @@
     {
       "question": "How often is the employee handbook reviewed?",
       "type": "direct",
-      "answer": "The employee handbook is normally reviewed once every calendar year or whenever significant operational or regulatory changes occur. (Excerpt 1: Policy Review and Amendments)",
+      "answer": "The employee handbook is normally reviewed once every calendar year or whenever significant operational or regulatory changes occur. (Section: Policy Review and Amendments)",
       "sources": [
         "Policy Review and Amendments",
         "Employee Grievance and Disciplinary Policy"
@@ -270,13 +270,13 @@
     {
       "question": "What punishments can be given for misconduct?",
       "type": "paraphrase",
-      "answer": "Disciplinary measures for misconduct may include verbal warnings, written warnings, suspension, or termination of employment, depending on the nature and seriousness of the offence. This information is found in the Employee Grievance and Disciplinary Policy.",
+      "answer": "Disciplinary measures for misconduct may include verbal warnings, written warnings, suspension, or termination of employment, depending on the nature and seriousness of the offence. This is outlined in the Employee Grievance and Disciplinary Policy.",
       "sources": [
         "Employee Grievance and Disciplinary Policy",
         "Employee Conduct and Professional Ethics Policy"
       ],
       "passed": true,
-      "reason": "The chatbot's answer accurately reflects the disciplinary measures outlined in the policy text and is supported by the sources provided.",
+      "reason": "The chatbot's answer accurately reflects the disciplinary measures outlined in the policy text and does not introduce any unsupported claims.",
       "faithful": true,
       "correct": true,
       "refused": null

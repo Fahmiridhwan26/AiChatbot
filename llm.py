@@ -40,7 +40,7 @@ def answer_question(question, index):
 
     good = [r for r in results if r["score"] >= min_score]
     if not good:
-        raise ChatbotError("No relevant policy excerpts found.")
+        return "I don't know.", []
 
     if not os.getenv("OPENAI_API_KEY"):
         raise ChatbotError("OPENAI_API_KEY is not set in the environment variables.")
@@ -61,7 +61,6 @@ def answer_question(question, index):
         return answer, good
     except OpenAIError as e:
         raise ChatbotError(f"OpenAI request failed: {e}") from e
-
 
 if __name__ == "__main__":
     index = get_index()

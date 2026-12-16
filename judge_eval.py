@@ -142,8 +142,7 @@ if __name__ == "__main__":
         try:
             answer, sources = answer_question(item["question"], index)
         except ChatbotError as e:
-            print(f"Error occurred while answering question '{item['question']}': {e}")
-            continue
+            answer, sources = f"Error: {e}", []   
         gold = find_gold_chunk(item, chunks) if item["type"] in ANSWERABLE else None
         verdict = judge_item(client, item, answer, sources, gold)
 
