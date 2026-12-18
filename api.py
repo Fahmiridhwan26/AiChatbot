@@ -1,12 +1,15 @@
 import logging
+import sqlite3
 import time
 import uuid
 from functools import lru_cache
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from pinecone.exceptions import PineconeException
 from pydantic import BaseModel, Field, field_validator
 
+import db
 from llm import ChatbotError, answer_question
 from logging_setup import request_id_var, setup_logging
 from store import get_index
@@ -14,7 +17,7 @@ from store import get_index
 setup_logging()
 logger = logging.getLogger("policy-api")
 
-app = FastAPI(title="Policy Chatbot API", version="1.1.0")
+app = FastAPI(title="Policy Chatbot API", version="1.2.0")
 
 
 # ---------- Logging: one id per request, one summary line per request ----------
@@ -65,9 +68,16 @@ class Source(BaseModel):
 
 
 class AskResponse(BaseModel):
+    request_id: str          # the client sends this back with its feedback
     answer: str
     sources: list[Source]
     latency_ms: int
+
+
+class FeedbackRequest(BaseModel):
+    request_id: str = Field(pattern=r"^[0-9a-f]{12}$")
+    rating: Literal["up", "down"]
+    comment: str | None = Field(default=None, max_length=500)
 
 
 # ---------- Dependency: the Pinecone connection ----------
@@ -107,4 +117,26 @@ def ask(request: AskRequest, index=Depends(index_dependency)):
 
     latency_ms = round((time.perf_counter() - started) * 1000)
     logger.info("answered", extra={"sources": len(sources), "refused": not sources, "latency_ms": latency_ms})
-    return AskResponse(answer=answer, sources=sources, latency_ms=latency_ms)
+
+    request_id = request_id_var.get()
+    try:
+        db.save_query(request_id, request.question, answer, sources, latency_ms)
+    except sqlite3.Error as e:
+        # Fallback: the user still gets their answer even if we cannot record it
+        logger.error("db_write_failed", extra={"reason": str(e)})
+
+    return AskResponse(request_id=request_id, answer=answer, sources=sources, latency_ms=latency_ms)
+
+
+@app.post("/feedback")
+def feedback(body: FeedbackRequest):
+    """Record a thumbs up or down for an earlier answer."""
+    try:
+        found = db.save_feedback(body.request_id, 1 if body.rating == "up" else -1, body.comment)
+    except sqlite3.Error as e:
+        logger.error("db_write_failed", extra={"reason": str(e)})
+        raise HTTPException(status_code=503, detail="Feedback could not be saved. Try again later.")
+    if not found:
+        raise HTTPException(status_code=404, detail="Unknown request_id.")
+    logger.info("feedback_saved", extra={"rating": body.rating})
+    return {"status": "saved"}
