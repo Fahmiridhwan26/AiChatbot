@@ -3,37 +3,43 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS queries (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    request_id  TEXT    NOT NULL UNIQUE,
-    created_at  TEXT    NOT NULL,
-    question    TEXT    NOT NULL,
-    answer      TEXT    NOT NULL,
-    refused     INTEGER NOT NULL CHECK (refused IN (0, 1)),
-    latency_ms  INTEGER NOT NULL
-);
+# Each entry upgrades the database by one version. Never edit an old entry: add a new one.
+MIGRATIONS = [
+    # version 1: the original three tables
+    """
+    CREATE TABLE IF NOT EXISTS queries (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        request_id  TEXT    NOT NULL UNIQUE,
+        created_at  TEXT    NOT NULL,
+        question    TEXT    NOT NULL,
+        answer      TEXT    NOT NULL,
+        refused     INTEGER NOT NULL CHECK (refused IN (0, 1)),
+        latency_ms  INTEGER NOT NULL
+    );
 
-CREATE TABLE IF NOT EXISTS query_sources (
-    id        INTEGER PRIMARY KEY AUTOINCREMENT,
-    query_id  INTEGER NOT NULL REFERENCES queries(id) ON DELETE CASCADE,
-    source    TEXT    NOT NULL,
-    heading   TEXT,
-    page      INTEGER,
-    score     REAL    NOT NULL
-);
+    CREATE TABLE IF NOT EXISTS query_sources (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        query_id  INTEGER NOT NULL REFERENCES queries(id) ON DELETE CASCADE,
+        source    TEXT    NOT NULL,
+        heading   TEXT,
+        page      INTEGER,
+        score     REAL    NOT NULL
+    );
 
-CREATE TABLE IF NOT EXISTS feedback (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    query_id    INTEGER NOT NULL UNIQUE REFERENCES queries(id) ON DELETE CASCADE,
-    rating      INTEGER NOT NULL CHECK (rating IN (-1, 1)),
-    comment     TEXT,
-    created_at  TEXT    NOT NULL
-);
+    CREATE TABLE IF NOT EXISTS feedback (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        query_id    INTEGER NOT NULL UNIQUE REFERENCES queries(id) ON DELETE CASCADE,
+        rating      INTEGER NOT NULL CHECK (rating IN (-1, 1)),
+        comment     TEXT,
+        created_at  TEXT    NOT NULL
+    );
 
-CREATE INDEX IF NOT EXISTS idx_queries_created_at ON queries(created_at);
-CREATE INDEX IF NOT EXISTS idx_sources_query_id   ON query_sources(query_id);
-"""
+    CREATE INDEX IF NOT EXISTS idx_queries_created_at ON queries(created_at);
+    CREATE INDEX IF NOT EXISTS idx_sources_query_id   ON query_sources(query_id);
+    """,
+    # version 2: remember which client asked, so only that client can rate the answer
+    "ALTER TABLE queries ADD COLUMN client TEXT;",
+]
 
 _ready_paths = set()
 
@@ -55,7 +61,10 @@ def connect():
         setup = sqlite3.connect(path)
         try:
             setup.execute("PRAGMA journal_mode = WAL")   # readers do not block the writer
-            setup.executescript(SCHEMA)
+            version = setup.execute("PRAGMA user_version").fetchone()[0]
+            for number in range(version, len(MIGRATIONS)):
+                setup.executescript(MIGRATIONS[number])
+                setup.execute(f"PRAGMA user_version = {number + 1}")   # remember how far we got
         finally:
             setup.close()
         _ready_paths.add(path)
@@ -77,13 +86,13 @@ def session():
         conn.close()
 
 
-def save_query(request_id, question, answer, sources, latency_ms, created_at=None):
+def save_query(request_id, question, answer, sources, latency_ms, created_at=None, client=None):
     """Store one question and its answer, plus the policy sections used. Returns the row id."""
     with session() as conn:
         cursor = conn.execute(
-            "INSERT INTO queries (request_id, created_at, question, answer, refused, latency_ms) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (request_id, created_at or _now(), question, answer, 0 if sources else 1, latency_ms),
+            "INSERT INTO queries (request_id, created_at, question, answer, refused, latency_ms, client) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (request_id, created_at or _now(), question, answer, 0 if sources else 1, latency_ms, client),
         )
         query_id = cursor.lastrowid
         conn.executemany(
@@ -97,12 +106,13 @@ def save_query(request_id, question, answer, sources, latency_ms, created_at=Non
         return query_id
 
 
-def save_feedback(request_id, rating, comment=None):
+def save_feedback(request_id, rating, comment=None, client=None):
     """Store a thumbs up (1) or down (-1). Rating again replaces the earlier rating.
-    Returns False if there is no such request."""
+    Returns False if there is no such request, or if it belongs to a different client
+    (we do not reveal which of the two it was)."""
     with session() as conn:
-        row = conn.execute("SELECT id FROM queries WHERE request_id = ?", (request_id,)).fetchone()
-        if row is None:
+        row = conn.execute("SELECT id, client FROM queries WHERE request_id = ?", (request_id,)).fetchone()
+        if row is None or (client is not None and row["client"] != client):
             return False
         conn.execute(
             "INSERT INTO feedback (query_id, rating, comment, created_at) VALUES (?, ?, ?, ?) "

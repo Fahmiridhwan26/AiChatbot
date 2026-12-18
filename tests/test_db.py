@@ -102,3 +102,29 @@ def test_hostile_text_is_stored_as_plain_text_not_run_as_sql():
     db.save_query("aaaaaaaaaaaa", nasty, "a", [], 1)
     assert db.get_query("aaaaaaaaaaaa")["question"] == nasty
     assert db.get_stats()["questions"] == 1            # the table still exists
+
+
+def test_an_old_database_is_upgraded_without_losing_data(tmp_path, monkeypatch):
+    # Build a database the way stage 3 did: version 0, no "client" column
+    old_path = str(tmp_path / "old.db")
+    with closing(sqlite3.connect(old_path)) as conn:
+        conn.executescript(db.MIGRATIONS[0])
+        conn.execute(
+            "INSERT INTO queries (request_id, created_at, question, answer, refused, latency_ms) "
+            "VALUES ('oldoldoldold', '2026-01-01T00:00:00+00:00', 'old q', 'old a', 0, 5)"
+        )
+        conn.commit()
+
+    monkeypatch.setenv("DATABASE_PATH", old_path)
+    saved = db.get_query("oldoldoldold")                 # opening it runs the migration
+    assert saved["question"] == "old q"                  # the old row survived
+    assert saved["client"] is None                       # the new column exists
+    with closing(db.connect()) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
+
+
+def test_only_the_client_that_asked_can_rate_the_answer():
+    db.save_query("aaaaaaaaaaaa", "q", "a", [], 1, client="alice")
+    assert db.save_feedback("aaaaaaaaaaaa", 1, client="bob") is False
+    assert db.get_query("aaaaaaaaaaaa")["rating"] is None
+    assert db.save_feedback("aaaaaaaaaaaa", 1, client="alice") is True

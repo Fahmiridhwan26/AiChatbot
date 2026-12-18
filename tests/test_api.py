@@ -8,9 +8,9 @@ SOURCE = {"source": "p.pdf", "heading": "Dental", "page": 3.0, "text": "RM300 pe
 
 
 @pytest.fixture
-def client():
+def client(user_headers):
     api.app.dependency_overrides[api.index_dependency] = lambda: object()   # no real Pinecone
-    yield TestClient(api.app)
+    yield TestClient(api.app, headers=user_headers)
     api.app.dependency_overrides.clear()
 
 
@@ -70,9 +70,9 @@ def test_upstream_failure_gives_503_without_leaking_details(client, monkeypatch)
     assert "sk-secret" not in response.text
 
 
-def test_unreachable_index_gives_503(monkeypatch):
+def test_unreachable_index_gives_503(monkeypatch, user_headers):
     def no_index():
         raise RuntimeError("Index does not exist yet")
     monkeypatch.setattr(api, "_connect", no_index)
-    response = TestClient(api.app).post("/ask", json={"question": "dental limit?"})
+    response = TestClient(api.app, headers=user_headers).post("/ask", json={"question": "dental limit?"})
     assert response.status_code == 503

@@ -11,10 +11,10 @@ SOURCE = {"source": "p.pdf", "heading": "Dental", "page": 3.0, "text": "RM300 pe
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, user_headers):
     monkeypatch.setattr(api, "answer_question", lambda q, index: ("RM300 per year.", [SOURCE]))
     api.app.dependency_overrides[api.index_dependency] = lambda: object()
-    yield TestClient(api.app)
+    yield TestClient(api.app, headers=user_headers)
     api.app.dependency_overrides.clear()
 
 

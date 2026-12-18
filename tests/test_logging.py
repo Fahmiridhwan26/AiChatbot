@@ -27,12 +27,12 @@ class FakeOpenAI:
 
 
 @pytest.fixture
-def client(monkeypatch, caplog):
+def client(monkeypatch, caplog, user_headers):
     caplog.set_level(logging.INFO)
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setattr(llm, "OpenAI", lambda: FakeOpenAI())
     api.app.dependency_overrides[api.index_dependency] = lambda: object()
-    yield TestClient(api.app)
+    yield TestClient(api.app, headers=user_headers)
     api.app.dependency_overrides.clear()
 
 

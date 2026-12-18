@@ -2,8 +2,14 @@ import os
 
 import requests
 import streamlit as st
+from dotenv import load_dotenv
+
+load_dotenv()
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
+# This key proves to the backend that the request comes from our Streamlit app.
+# It stays on the server running Streamlit and is never sent to the visitor's browser.
+HEADERS = {"X-API-Key": os.getenv("API_KEY", "")}
 
 st.set_page_config(page_title="Policy Chatbot", page_icon="💬")
 st.title("💬 Company Policy Chatbot")
@@ -17,7 +23,7 @@ if "messages" not in st.session_state:
 def ask_api(question):
     """Send the question to the backend. Returns (answer, sources, request_id). Never crashes the page."""
     try:
-        response = requests.post(f"{API_URL}/ask", json={"question": question}, timeout=30)
+        response = requests.post(f"{API_URL}/ask", json={"question": question}, headers=HEADERS, timeout=30)
     except requests.Timeout:
         return "The server took too long to answer. Please try again.", [], None
     except requests.ConnectionError:
@@ -30,6 +36,11 @@ def ask_api(question):
         return data["answer"], data["sources"], data.get("request_id")
     if response.status_code == 422:
         return "Please type a question between 3 and 500 characters.", [], None
+    if response.status_code in (401, 403):
+        return "This app is not authorised to use the backend. Check the API_KEY setting.", [], None
+    if response.status_code == 429:
+        wait = response.headers.get("Retry-After", "a few")
+        return f"You are asking too quickly. Please wait {wait} seconds and try again.", [], None
     if response.status_code == 503:
         return "The service is temporarily unavailable. Please try again in a moment.", [], None
     return f"Unexpected error from the server (status {response.status_code}).", [], None
@@ -39,7 +50,8 @@ def send_feedback(request_id, rating):
     """Tell the backend if an answer was good ('up') or bad ('down'). Returns True if it was saved."""
     try:
         response = requests.post(
-            f"{API_URL}/feedback", json={"request_id": request_id, "rating": rating}, timeout=10
+            f"{API_URL}/feedback", json={"request_id": request_id, "rating": rating},
+            headers=HEADERS, timeout=10,
         )
         return response.status_code == 200
     except requests.RequestException:
