@@ -4,7 +4,7 @@
 
 A question-answering chatbot that answers employee questions **only from a company policy PDF**, and shows the exact policy sections it used. It refuses questions the policy does not cover instead of making up an answer.
 
-It is built as a **FastAPI backend** with a **Streamlit frontend**, uses **Pinecone** for vector search and **OpenAI** for answer generation, and is measured with a **26-question evaluation set** and an LLM-as-judge.
+It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **84 automated tests** run on every push.
 
 > **About the data:** the policy document is a synthetic HR manual for a made-up company ("ABC Technologies Sdn. Bhd."), written to resemble a real policy handbook. No real company data is used.
 
@@ -13,10 +13,11 @@ It is built as a **FastAPI backend** with a **Streamlit frontend**, uses **Pinec
 ## What it does
 
 - Reads a policy PDF, splits it by section, and stores each section as a searchable vector.
-- Finds the most relevant sections for a question, and passes only those to the LLM.
-- Answers from those sections, and shows which sections (with page and similarity score) were used.
+- Finds the most relevant sections for a question and passes only those to the LLM.
+- Answers from those sections and shows which sections (with page and similarity score) were used.
 - Says "I don't know." when nothing in the policy matches, without calling the LLM at all.
 - For questions where the answer depends on a missing detail (for example "How many days of annual leave do I get?", which depends on years of service), lists every possible answer and says which detail decides it.
+- Lets users rate each answer with a thumbs up or down, and stores every question, answer and rating so weak answers can be found and fixed.
 
 ## Architecture
 
@@ -30,46 +31,52 @@ flowchart LR
     end
 
     subgraph Serve["Serve (every question)"]
-        U[Streamlit UI<br/>app.py] -->|POST /ask| F[FastAPI<br/>api.py]
-        F --> G[llm.py]
-        G --> H[retriever.py<br/>embed question, top 2]
-        H --> E
-        G -->|score >= 0.2| I[OpenAI<br/>gpt-4o-mini]
-        G -.->|score < 0.2| J["I don't know."<br/>no LLM call]
-        I --> F
-        J --> F
-        F --> U
+        U[Streamlit UI<br/>app.py] -->|"POST /ask<br/>X-API-Key"| F[FastAPI api.py<br/>request id + logging]
+        F --> G[auth.py<br/>API key, role, rate limit]
+        G --> H[llm.py]
+        H --> I[retriever.py<br/>embed question, top 2]
+        I --> E
+        H -->|score >= 0.2| J[OpenAI<br/>gpt-4o-mini]
+        H -.->|score < 0.2| K["I don't know.<br/>no LLM call"]
+        F --> L[(SQLite<br/>questions, sources, feedback)]
+        F --> M[/logs: JSON lines/]
     end
 ```
 
 **Request flow for one question**
 
-1. Streamlit sends `POST /ask` with the question.
-2. The API validates the input (3–500 characters).
-3. The question is embedded and the 2 closest policy sections are fetched from Pinecone.
-4. Sections scoring below the cutoff (`min_score = 0.2`) are dropped. If none remain, the answer is "I don't know." and the LLM is never called.
-5. Otherwise the remaining sections and the question go to `gpt-4o-mini`, with instructions to answer only from the excerpts.
-6. The API returns the answer, the sources used, and the time taken.
+1. Streamlit sends `POST /ask` with the question and its API key.
+2. The API gives the request an id, checks the key (401 if invalid), and checks the rate limit (429 if exceeded). Only then does it touch Pinecone or OpenAI.
+3. The input is validated (3–500 characters).
+4. The question is embedded and the 2 closest policy sections are fetched from Pinecone.
+5. Sections scoring below the cutoff (`min_score = 0.2`) are dropped. If none remain, the answer is "I don't know." and the LLM is never called.
+6. Otherwise the remaining sections and the question go to `gpt-4o-mini`, with instructions to answer only from the excerpts.
+7. The question, answer, sources and latency are saved to SQLite. If that save fails, the user still gets the answer and the failure is logged.
+8. The API returns the answer, the sources, the time taken and the `request_id`. Streamlit uses that id to send the thumbs up or down.
 
 ## Project structure
 
 ```
 .
-├── api.py               FastAPI app: /ask and /health, input validation, error mapping
-├── app.py               Streamlit chat UI (calls the API over HTTP)
-├── llm.py               Retrieval cutoff, prompt, OpenAI call, ChatbotError
+├── api.py               FastAPI app: endpoints, request-id middleware, error mapping
+├── auth.py              API-key authentication, roles, rate limiter
+├── db.py                SQLite storage, migrations, feedback, retention
+├── app.py               Streamlit chat UI (a client of the API)
+├── llm.py               Relevance cutoff, prompt, OpenAI call, ChatbotError
 ├── retriever.py         Embeds the question and queries Pinecone
 ├── embedder.py          sentence-transformers wrapper (all-MiniLM-L6-v2)
 ├── store.py             Pinecone client, index name, namespace
 ├── ingest.py            Load → chunk → embed → upsert (safe to re-run)
 ├── loader.py            PDF (PyMuPDF) and .txt (LangChain TextLoader) readers
 ├── chunker.py           Section-aware chunking, overlap, stable chunk ids
+├── logging_setup.py     JSON logging with a per-request id
+├── log_summary.py       Turns the log file into latency and token numbers
 ├── evaluate.py          Retrieval evaluation against the live index
 ├── judge_eval.py        End-to-end answer evaluation with an LLM judge
 ├── debug.py             Step-by-step diagnostic for one question
 ├── eval_set.json        26 evaluation questions
 ├── docs/                Source documents
-├── tests/               24 pytest tests
+├── tests/               84 pytest tests
 └── .github/workflows/   CI: runs the tests on every push
 ```
 
@@ -81,6 +88,7 @@ flowchart LR
 | Frontend | Streamlit |
 | Embeddings | `all-MiniLM-L6-v2` (sentence-transformers, 384 dimensions) |
 | Vector database | Pinecone (serverless, cosine similarity) |
+| Application database | SQLite (WAL mode, versioned migrations) |
 | LLM | OpenAI `gpt-4o-mini` |
 | PDF parsing | PyMuPDF |
 | Testing | pytest, GitHub Actions |
@@ -96,11 +104,21 @@ cd AiChatbot
 uv sync
 ```
 
-Create a `.env` file in the project folder (it is git-ignored):
+Create a `.env` file in the project folder (it is git-ignored). Make each API key with
+`uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
 ```
 OPENAI_API_KEY=your-openai-key
 PINECONE_API_KEY=your-pinecone-key
+
+# Who may call the API, as name:role:key (roles: user, admin)
+API_KEYS=streamlit:user:KEY_ONE,admin:admin:KEY_TWO
+
+# The key the Streamlit app sends (same as the streamlit key above)
+API_KEY=KEY_ONE
+
+# Optional
+RATE_LIMIT_PER_MINUTE=20
 ```
 
 Put your PDF (or `.txt` files) in `docs/`, then build the index:
@@ -116,9 +134,19 @@ uv run uvicorn api:app --reload
 uv run streamlit run app.py
 ```
 
-Interactive API docs are at http://localhost:8000/docs.
+Interactive API docs are at http://localhost:8000/docs. Click **Authorize** and paste a key to try the protected endpoints.
 
 ## API
+
+All endpoints except `/health` need an `X-API-Key` header.
+
+| Endpoint | Role | Purpose |
+|---|---|---|
+| `POST /ask` | user, admin | Answer a question from the policy |
+| `POST /feedback` | user, admin | Rate an answer you asked for (thumbs up or down) |
+| `GET /admin/stats` | admin | Totals: questions, refusals, average latency, ratings (no question text) |
+| `GET /admin/downvotes` | admin | Recent answers rated down, with the question text |
+| `GET /health` | public | Is the process alive? |
 
 ### `POST /ask`
 
@@ -132,6 +160,7 @@ Response (example):
 
 ```json
 {
+  "request_id": "a469659c6c4c",
   "answer": "Dental treatment is limited to RM300 per year (Employee Medical Insurance Policy).",
   "sources": [
     {
@@ -146,15 +175,62 @@ Response (example):
 }
 ```
 
+### `POST /feedback`
+
+```json
+{ "request_id": "a469659c6c4c", "rating": "down", "comment": "too vague" }
+```
+
+`rating` is `"up"` or `"down"`, and `comment` is optional (up to 500 characters). Only the client that asked a question can rate its answer.
+
+### Status codes
+
 | Status | Meaning |
 |---|---|
 | 200 | Success. This includes a refusal ("I don't know." with an empty `sources` list). |
-| 422 | Invalid request: missing field, wrong type, shorter than 3 or longer than 500 characters. |
-| 503 | Pinecone or OpenAI is unavailable. The response is generic; details go to the server log only. |
+| 401 | Missing or invalid API key. |
+| 403 | Valid key, but the role is not allowed (for example a user calling an admin endpoint). |
+| 404 | Unknown `request_id`, or an answer that belongs to a different client. |
+| 422 | Invalid request: missing field, wrong type, question shorter than 3 or longer than 500 characters. |
+| 429 | Rate limit exceeded. The `Retry-After` header says how many seconds to wait. |
+| 503 | Pinecone, OpenAI or the database is unavailable. The response is generic; details go to the server log only. |
 
-### `GET /health`
+## Data model
 
-Returns `{"status": "ok"}`. Used to check that the process is alive.
+```mermaid
+erDiagram
+    queries ||--o{ query_sources : "uses"
+    queries ||--o| feedback : "may have"
+    queries {
+        int id PK
+        text request_id UK
+        text created_at
+        text question
+        text answer
+        int refused
+        int latency_ms
+        text client
+    }
+    query_sources {
+        int id PK
+        int query_id FK
+        text source
+        text heading
+        int page
+        real score
+    }
+    feedback {
+        int id PK
+        int query_id FK
+        int rating
+        text comment
+        text created_at
+    }
+```
+
+The database enforces its own rules: `UNIQUE` request ids, one rating per question, a `CHECK` that a rating is only +1 or -1, and `ON DELETE CASCADE` so deleting a question removes its sources and rating. All queries use parameter placeholders, so user text is never run as SQL. Schema changes are versioned migrations (`PRAGMA user_version`); an older database upgrades itself on startup without losing rows.
+
+`uv run python db.py` prints totals and the latest thumbs-down answers, which is the list of things to fix next.
 
 ## Design decisions
 
@@ -162,13 +238,37 @@ Returns `{"status": "ok"}`. Used to check that the process is alive.
 
 **Chunking by policy section.** Each section is split to at most 1,400 characters with 150 characters of overlap, and the section heading is added to the start of every chunk so a chunk always states what it is about. The current policy produces 15 chunks.
 
-**Idempotent ingestion.** Chunk ids are built from the file name, heading and chunk number (for example `abc-tech-policy-pdf-annual-leave-policy-c0`). Re-running `ingest.py` replaces records instead of duplicating them, and the namespace is cleared first so deleted text cannot linger.
+**Idempotent ingestion.** Chunk ids are built from the file name, heading and chunk number. Re-running `ingest.py` replaces records instead of duplicating them, and the namespace is cleared first so deleted text cannot linger.
 
 **A relevance cutoff before the LLM.** Results with a cosine score below `0.2` are discarded. Off-topic questions are refused without an LLM call, which also saves cost. The value was chosen from the data: the highest off-topic score was 0.12 and the lowest correct match was 0.26.
 
 **Prompt design for conditional questions.** A strict "answer only from the context, otherwise say I don't know" prompt made the model refuse the annual-leave question, because the policy gives 12, 16 or 20 days depending on years of service. The prompt now tells the model to list every possibility and state which detail decides it, and to refuse only when the topic is not covered at all.
 
 **Errors as exceptions, not strings.** Failures in Pinecone, OpenAI or configuration raise `ChatbotError`. The API turns that into a 503 with a generic message and logs the real cause, so internal details and keys never reach the client.
+
+**Recording must never break answering.** If the database write fails, the user still gets their answer and the failure is logged as `db_write_failed`.
+
+**Authentication and authorization.** Callers send an API key. Only a SHA-256 hash of each key is held in memory, keys are compared in constant time, and a missing or malformed configuration refuses everyone (fail closed). Two roles exist: `user` for asking and rating, `admin` for the statistics endpoints. The Streamlit app holds its key on the server side, so it is never sent to a visitor's browser. Authentication runs before any Pinecone or OpenAI call, so an anonymous request costs nothing.
+
+**Rate limiting.** A sliding window per client (20 requests a minute by default) returns 429 with `Retry-After`. It is thread-safe and takes an injectable clock, so the tests run instantly.
+
+**Ownership of feedback.** The database records which client asked each question, and only that client can rate the answer. A different client gets the same 404 as for an unknown id, so ids are not revealed.
+
+## Observability
+
+Every request gets a 12-character id, returned in the `X-Request-ID` header and stamped on every log line from that request. Logs are one JSON object per line, written to the terminal and to a rotating file (`logs/app.log`):
+
+```json
+{"event": "retrieval", "request_id": "caa0fa747511", "retrieval_ms": 118, "top_score": 0.61, "results": 2, "above_cutoff": 1, "question_chars": 25}
+{"event": "llm_call", "request_id": "caa0fa747511", "model": "gpt-4o-mini", "llm_ms": 840, "prompt_tokens": 410, "completion_tokens": 18}
+{"event": "request_finished", "request_id": "caa0fa747511", "method": "POST", "path": "/ask", "status": 200, "duration_ms": 972}
+```
+
+(Illustrative values.) Logs record timings, status codes, scores and token counts, and the question's **length only, never its text**, because HR questions can be sensitive. The question text is kept in the database, which is one controlled place that supports deletion (`delete_older_than(days)`).
+
+```bash
+uv run python log_summary.py     # request count, p50 / p95 latency, refusals, token totals
+```
 
 ## Evaluation
 
@@ -225,7 +325,20 @@ uv run python judge_eval.py    # end-to-end answers (uses the OpenAI API)
 uv run pytest
 ```
 
-24 unit tests run in about a second. They use stand-ins for OpenAI and Pinecone, so they need no API keys, no internet and cost nothing. They cover chunking and ids, the relevance cutoff, error handling for Pinecone, OpenAI and a missing key, input validation, and the API's status codes, including that a 503 never leaks internal details.
+84 tests run in a few seconds. They use stand-ins for OpenAI and Pinecone, so they need no API keys, no internet and cost nothing, and every test gets its own temporary database. They cover:
+
+| Area | What is checked |
+|---|---|
+| Chunking | Sizes, overlap, stable and unique ids |
+| Answering | The relevance cutoff, and errors from Pinecone, OpenAI and a missing key |
+| API | Input validation, status codes, and that a 503 never leaks internal details |
+| Logging | Request ids shared across a request, token counts logged, question text never logged |
+| Database | Constraints, cascade delete, upsert, retention, SQL-injection text stored as plain text, migration of an old database |
+| Authentication | 401 without a key, 403 on admin endpoints for a normal user, key never in responses or logs, anonymous requests never reach the chatbot |
+| Rate limiting | Limit, window, per-client allowance, 429 with `Retry-After` |
+| Feedback | Only the asking client can rate; a database failure does not stop an answer |
+
+Key tests were also checked by deliberately breaking the code (for example removing the admin check or the ownership check) to confirm they fail.
 
 GitHub Actions runs the tests on every push and pull request (see the badge above).
 
@@ -234,9 +347,14 @@ GitHub Actions runs the tests on every push and pull request (see the badge abov
 - **Small and synthetic.** One 5-page made-up policy and 26 questions. Results show the pipeline works, not that it generalises to a large real document set.
 - **The cutoff was tuned on the same questions it is scored on.** That slightly overstates the result. A fresh set of unseen questions is needed for a fair check.
 - **The judge is an LLM.** It can be wrong or biased, especially when it is the same model family as the chatbot. Its verdicts should be spot-checked by hand.
+- **No per-person login.** The API uses keys for applications, not users. Anyone who can open the Streamlit page can ask questions, and they share one rate-limit bucket. Real user accounts (OAuth or single sign-on) are not built.
+- **The rate limiter is in memory.** It resets on restart, and several server processes would count separately. Production would use a shared store such as Redis.
+- **API keys have no expiry or revocation screen.** They are rotated by changing the environment and restarting.
+- **The refusal count is a lower bound.** Only cutoff refusals are recorded as refused. If the LLM itself says "I don't know" for a question that passed the cutoff, it is not counted.
+- **Data retention is a function, not a schedule.** `delete_older_than(days)` exists but nothing runs it automatically yet.
+- **SQLite needs a persistent disk.** Hosts that wipe local files on restart would reset the database.
 - **Single-turn.** Each question is answered on its own; the conversation history is not sent to the model.
 - **English only**, and text PDFs only (scanned images would need OCR).
-- **No authentication or rate limiting yet**, so the API should not be exposed publicly.
 - **Retrieval is plain vector search.** No keyword matching or re-ranking, so unusual wording can still fall below the cutoff.
 
 ## Roadmap
@@ -245,11 +363,13 @@ GitHub Actions runs the tests on every push and pull request (see the badge abov
 - [x] FastAPI backend with validation and error handling
 - [x] Retrieval and LLM-judge evaluation
 - [x] Automated tests and CI
-- [ ] Structured logging, request ids, latency and token usage
-- [ ] Database for query logs and user feedback
-- [ ] API-key authentication and rate limiting
-- [ ] Docker and cloud deployment
+- [x] Structured logging, request ids, latency and token usage
+- [x] Database for query logs and user feedback
+- [x] API-key authentication, admin role and rate limiting
+- [ ] Docker and cloud deployment (HTTPS, secrets management, persistent storage)
 - [ ] Cost and latency measurements with response caching
+- [ ] Per-user login, API-key management with expiry and revocation
+- [ ] Hybrid search and re-ranking, checked against the evaluation set
 
 ## How this was built
 
