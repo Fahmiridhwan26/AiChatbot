@@ -1,0 +1,61 @@
+{
+  "time": "2026-12-30T23:34:47",
+  "min_score": 0.2,
+  "rrf_k": 60,
+  "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "questions": 26,
+  "rows": [
+    {
+      "config": "1. dense (original)",
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "context_hit_rate": 1.0,
+      "gated_hit_rate": 1.0,
+      "off_topic_refused": "3/3",
+      "mean_ms": 477.1,
+      "p95_ms": 931.8
+    },
+    {
+      "config": "2. BM25 only",
+      "recall@1": 0.9,
+      "recall@3": 0.95,
+      "recall@5": 1.0,
+      "mrr": 0.938,
+      "context_hit_rate": 0.95,
+      "gated_hit_rate": null,
+      "off_topic_refused": "n/a",
+      "mean_ms": 0.1,
+      "p95_ms": 0.1
+    },
+    {
+      "config": "3. hybrid (RRF)",
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "context_hit_rate": 1.0,
+      "gated_hit_rate": 1.0,
+      "off_topic_refused": "3/3",
+      "mean_ms": 675.0,
+      "p95_ms": 1360.1
+    },
+    {
+      "config": "4. hybrid + cross-encoder",
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "context_hit_rate": 1.0,
+      "gated_hit_rate": 1.0,
+      "off_topic_refused": "3/3",
+      "mean_ms": 949.7,
+      "p95_ms": 1444.8,
+      "rerank_scores": {
+        "lowest_for_a_relevant_chunk": -7.128,
+        "highest_for_an_off_topic_question": -10.855
+      }
+    }
+  ]
+}

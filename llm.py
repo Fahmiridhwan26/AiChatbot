@@ -1,6 +1,7 @@
-import os
 import logging
+import os
 import time
+
 from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 from pinecone.exceptions import PineconeException
@@ -23,9 +24,11 @@ Rules:
 3. Only reply "I don't know." if the excerpts do not cover the topic at all.
 Keep answers short and clear."""
 
+
 class ChatbotError(Exception):
     """Something outside our code failed (Pinecone, OpenAI, missing key).
     Callers decide how to show it: the API turns it into HTTP 503."""
+
 
 def build_prompt(question, results):
     excerpts = ""
@@ -46,7 +49,7 @@ def answer_question(question, index):
     good = [r for r in results if r["score"] >= min_score]
     logger.info("retrieval", extra={
         "retrieval_ms": round((time.perf_counter() - started) * 1000),
-        "top_score": round(results[0]["score"], 3) if results else None,
+        "top_score": round(max(r["score"] for r in results), 3) if results else None,
         "results": len(results),
         "above_cutoff": len(good),
         "question_chars": len(question),      # the length only, never the question itself
@@ -84,6 +87,7 @@ def answer_question(question, index):
         "completion_tokens": getattr(usage, "completion_tokens", None),
     })
     return answer, good
+
 
 if __name__ == "__main__":
     index = get_index()

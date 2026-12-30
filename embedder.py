@@ -21,12 +21,3 @@ if __name__ == "__main__":
     print("Shape of vectors:", vectors.shape)
     print("First 5 numbers of chunk 0:", vectors[0][:5])
 
-    sentences = [
-        "How long does delivery take?",
-        "How many days until my parcel arrives?",
-        "What is the return policy?",
-    ]
-    v = embed_texts(sentences)
-    print()
-    print("delivery vs parcel :", float(util.cos_sim(v[0], v[1])))
-    print("delivery vs return :", float(util.cos_sim(v[0], v[2])))
