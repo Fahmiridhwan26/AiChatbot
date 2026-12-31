@@ -4,7 +4,7 @@
 
 A question-answering chatbot that answers employee questions **only from a company policy PDF**, and shows the exact policy sections it used. It refuses questions the policy does not cover instead of making up an answer.
 
-It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **84 automated tests** run on every push.
+It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **117 automated tests** run on every push.
 
 > **About the data:** the policy document is a synthetic HR manual for a made-up company ("ABC Technologies Sdn. Bhd."), written to resemble a real policy handbook. No real company data is used.
 
@@ -63,7 +63,8 @@ flowchart LR
 ├── db.py                SQLite storage, migrations, feedback, retention
 ├── app.py               Streamlit chat UI (a client of the API)
 ├── llm.py               Relevance cutoff, prompt, OpenAI call, ChatbotError
-├── retriever.py         Embeds the question and queries Pinecone
+├── retriever.py         Retrieval pipeline: dense search by default, optional hybrid + re-rank
+├── hybrid.py            BM25, Reciprocal Rank Fusion, de-duplication, cross-encoder re-ranking
 ├── embedder.py          sentence-transformers wrapper (all-MiniLM-L6-v2)
 ├── store.py             Pinecone client, index name, namespace
 ├── ingest.py            Load → chunk → embed → upsert (safe to re-run)
@@ -73,10 +74,11 @@ flowchart LR
 ├── log_summary.py       Turns the log file into latency and token numbers
 ├── evaluate.py          Retrieval evaluation against the live index
 ├── judge_eval.py        End-to-end answer evaluation with an LLM judge
+├── benchmark_retrieval.py  Compares dense, BM25, hybrid and hybrid + re-rank
 ├── debug.py             Step-by-step diagnostic for one question
 ├── eval_set.json        26 evaluation questions
 ├── docs/                Source documents
-├── tests/               84 pytest tests
+├── tests/               117 pytest tests
 └── .github/workflows/   CI: runs the tests on every push
 ```
 
@@ -119,6 +121,15 @@ API_KEY=KEY_ONE
 
 # Optional
 RATE_LIMIT_PER_MINUTE=20
+
+# Optional retrieval settings (these defaults are the plain dense-vector pipeline)
+RETRIEVAL_MODE=dense        # dense | hybrid  (bm25 exists for benchmarking only)
+RERANK=false                # true = cross-encoder re-ranking
+RRF_K=60                    # Reciprocal Rank Fusion constant
+DENSE_CANDIDATES=10         # chunks fetched when fusing or re-ranking
+BM25_CANDIDATES=10
+RERANK_CANDIDATES=8
+RERANK_MIN_SCORE=           # empty = off
 ```
 
 Put your PDF (or `.txt` files) in `docs/`, then build the index:
@@ -319,13 +330,46 @@ uv run python evaluate.py      # retrieval
 uv run python judge_eval.py    # end-to-end answers (uses the OpenAI API)
 ```
 
+### Retrieval experiment: hybrid search and re-ranking
+
+I tested whether three upgrades improve retrieval over plain vector search, using the same 20 answerable questions and the live index (`benchmark_retrieval.py`; each question timed 3 times):
+
+1. **Dense** (the original): MiniLM embeddings, cosine similarity in Pinecone.
+2. **BM25 only**: keyword search over the same chunks.
+3. **Hybrid**: dense and BM25 results merged with Reciprocal Rank Fusion (RRF).
+4. **Hybrid + cross-encoder**: the fused candidates re-scored by `cross-encoder/ms-marco-MiniLM-L-6-v2` (CPU).
+
+| Configuration | Recall@1 | Recall@3 | Recall@5 | MRR | Hit rate (top 2, above cutoff) | Off-topic refused | Mean ms | P95 ms |
+|---|---|---|---|---|---|---|---|---|
+| 1. Dense (original) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3/3 | 477.1 | 931.8 |
+| 2. BM25 only | 0.9 | 0.95 | 1.0 | 0.938 | 0.95 (no cutoff) | n/a | 0.1 | 0.1 |
+| 3. Hybrid (RRF) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3/3 | 675.0 | 1360.1 |
+| 4. Hybrid + cross-encoder | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3/3 | 949.7 | 1444.8 |
+
+**Result: no accuracy gain, and extra latency.** Dense search already found the right chunk first for all 20 questions, so there was nothing left to improve. Hybrid added about 200 ms to the mean and the cross-encoder about 470 ms. BM25 alone was weaker (Recall@1 of 0.9), which is the usual reason hybrid search exists, but dense search did not have that weakness on this document. So the defaults stay as they were: `RETRIEVAL_MODE=dense`, `RERANK=false`.
+
+The cross-encoder's scores are raw values, not 0 to 1. The lowest score for a correct chunk was -7.1 and the highest for an off-topic question was -10.9. They separate, but with only 3 off-topic questions that is too little evidence to set `RERANK_MIN_SCORE`, so it is left off.
+
+**How far to trust this.** The corpus is 15 chunks and the 20 questions are fairly easy (a ceiling effect), so this shows hybrid search is not needed *here*, not that it never helps. Timings come from one run on one laptop and include the network round trip to Pinecone. Re-testing needs a larger document and harder, unseen questions (exact figures, unusual wording, questions that mix two topics); `benchmark_retrieval.py --eval-set` accepts such a file.
+
+**Design choices in the implementation.**
+- The refusal cutoff (`0.2`) still uses cosine similarity. A chunk found only by BM25 gets its cosine computed locally, so no low-relevance chunk reaches the LLM just because it matched a keyword.
+- RRF uses only rank positions (`1 / (60 + rank)`), because cosine scores (about 0 to 1) and BM25 scores (0 to 10 or more) are on different scales and cannot be added fairly.
+- BM25 is written out in about 25 lines in `hybrid.py` (no extra dependency), and reads its chunks back from Pinecone so both searches use the same ids and text.
+- If BM25 or the re-ranker fails, the pipeline logs a warning and falls back to the plain order. A real Pinecone failure still raises, as before.
+- The original and fused scores are kept on each result (`dense_score`, `bm25_score`, `rrf_score`, `rerank_score`) for debugging, and the source, heading and page fields used for citations are unchanged.
+
+```bash
+uv run python benchmark_retrieval.py     # writes benchmark_results.json and benchmark_results.md
+```
+
 ## Testing and CI
 
 ```bash
 uv run pytest
 ```
 
-84 tests run in a few seconds. They use stand-ins for OpenAI and Pinecone, so they need no API keys, no internet and cost nothing, and every test gets its own temporary database. They cover:
+117 tests run in a few seconds. They use stand-ins for OpenAI and Pinecone, so they need no API keys, no internet and cost nothing, and every test gets its own temporary database. They cover:
 
 | Area | What is checked |
 |---|---|
@@ -337,6 +381,8 @@ uv run pytest
 | Authentication | 401 without a key, 403 on admin endpoints for a normal user, key never in responses or logs, anonymous requests never reach the chatbot |
 | Rate limiting | Limit, window, per-client allowance, 429 with `Retry-After` |
 | Feedback | Only the asking client can rate; a database failure does not stop an answer |
+| Retrieval | BM25 against a hand-calculated score, RRF ranking and de-duplication, cross-encoder re-ranking, empty results, missing metadata, fallbacks when BM25 or the re-ranker fails, low-relevance chunks kept from the LLM, citation fields preserved |
+| Benchmark maths | Rank, Recall@k, MRR and P95 on small worked examples |
 
 Key tests were also checked by deliberately breaking the code (for example removing the admin check or the ownership check) to confirm they fail.
 
@@ -355,7 +401,7 @@ GitHub Actions runs the tests on every push and pull request (see the badge abov
 - **SQLite needs a persistent disk.** Hosts that wipe local files on restart would reset the database.
 - **Single-turn.** Each question is answered on its own; the conversation history is not sent to the model.
 - **English only**, and text PDFs only (scanned images would need OCR).
-- **Retrieval is plain vector search.** No keyword matching or re-ranking, so unusual wording can still fall below the cutoff.
+- **Retrieval is plain vector search by default.** Hybrid search and re-ranking are built and switchable, but they showed no gain on this small, easy question set and add latency, so they are off. Unusual wording can still fall below the cutoff, and the benchmark is too small to say whether hybrid search would help on a larger document.
 
 ## Roadmap
 
@@ -369,7 +415,8 @@ GitHub Actions runs the tests on every push and pull request (see the badge abov
 - [ ] Docker and cloud deployment (HTTPS, secrets management, persistent storage)
 - [ ] Cost and latency measurements with response caching
 - [ ] Per-user login, API-key management with expiry and revocation
-- [ ] Hybrid search and re-ranking, checked against the evaluation set
+- [x] Hybrid search and re-ranking, benchmarked against the evaluation set (no gain here, so off by default)
+- [ ] A larger, harder, unseen question set to re-test hybrid retrieval
 
 ## How this was built
 
