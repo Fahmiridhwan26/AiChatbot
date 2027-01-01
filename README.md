@@ -4,7 +4,7 @@
 
 A question-answering chatbot that answers employee questions **only from a company policy PDF**, and shows the exact policy sections it used. It refuses questions the policy does not cover instead of making up an answer.
 
-It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **117 automated tests** run on every push.
+It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **117 automated tests** run on every push. Both parts run in **Docker** and start together with one command.
 
 > **About the data:** the policy document is a synthetic HR manual for a made-up company ("ABC Technologies Sdn. Bhd."), written to resemble a real policy handbook. No real company data is used.
 
@@ -78,8 +78,15 @@ flowchart LR
 ├── debug.py             Step-by-step diagnostic for one question
 ├── eval_set.json        26 evaluation questions
 ├── docs/                Source documents
+├── Dockerfile           API image
+├── Dockerfile.ui        Streamlit image
+├── docker-compose.yml   Starts both containers and keeps the database in a volume
+├── healthcheck.py       Asks the API "are you alive?" (used by Docker)
+├── requirements-api.txt, requirements-ui.txt   Packages for each image
+├── .env.example         Template for your .env (no real keys)
+├── DEPLOYMENT.md        Docker commands, design choices and host notes
 ├── tests/               117 pytest tests
-└── .github/workflows/   CI: runs the tests on every push
+└── .github/workflows/   CI: runs the tests, then builds and checks both containers
 ```
 
 ## Tech stack
@@ -93,12 +100,13 @@ flowchart LR
 | Application database | SQLite (WAL mode, versioned migrations) |
 | LLM | OpenAI `gpt-4o-mini` |
 | PDF parsing | PyMuPDF |
+| Containers | Docker, Docker Compose |
 | Testing | pytest, GitHub Actions |
 | Environment | uv |
 
 ## Setup
 
-**Requirements:** Python 3.10–3.13 (the Pinecone SDK is tested on these), an OpenAI API key, a Pinecone API key.
+**Requirements:** [uv](https://docs.astral.sh/uv/), an OpenAI API key and a Pinecone API key. The project uses Python 3.14 (see `.python-version`), which uv can download for you. The Docker images and CI use Python 3.12.
 
 ```bash
 git clone https://github.com/Fahmiridhwan26/AiChatbot.git
@@ -106,7 +114,7 @@ cd AiChatbot
 uv sync
 ```
 
-Create a `.env` file in the project folder (it is git-ignored). Make each API key with
+Create a `.env` file in the project folder (it is git-ignored). You can copy `.env.example` to start. Make each API key with
 `uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
 ```
@@ -138,7 +146,7 @@ Put your PDF (or `.txt` files) in `docs/`, then build the index:
 uv run python ingest.py
 ```
 
-Start the backend and the frontend in two terminals:
+Then run the app, either directly (below) or [with Docker](#run-with-docker). To run it directly, start the backend and the frontend in two terminals:
 
 ```bash
 uv run uvicorn api:app --reload
@@ -146,6 +154,43 @@ uv run streamlit run app.py
 ```
 
 Interactive API docs are at http://localhost:8000/docs. Click **Authorize** and paste a key to try the protected endpoints.
+
+## Run with Docker
+
+You need Docker Desktop running, a filled-in `.env`, and the Pinecone index already built with `ingest.py` (see [Setup](#setup)). Ingestion is not part of the images.
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8501 when both containers are healthy. The first build is slow because it downloads PyTorch and the embedding model.
+
+```mermaid
+flowchart LR
+    B[Browser] -->|8501| UI["ui container<br/>Streamlit"]
+    UI -->|"http://api:8000"| API["api container<br/>FastAPI + MiniLM"]
+    API --> V[("chatbot-data volume<br/>SQLite")]
+    API --> P[(Pinecone)]
+    API --> O[OpenAI]
+```
+
+- **Two images.** The chat page does not need PyTorch, so it has its own small set of packages.
+- **The UI waits for the API.** Compose starts `ui` only after the API's health check passes, because the API needs time to load the embedding model.
+- **No keys in the images.** `.dockerignore` keeps `.env` out, and Compose passes the keys in at start. The UI container gets only its own API key, not the OpenAI or Pinecone keys.
+- **Data survives a rebuild.** The database is in a Docker volume. `docker compose down` keeps it, and `docker compose down -v` deletes it.
+- **Not run as root.** Both containers use a normal user.
+- **Code is copied in at build time**, so run `docker compose up --build` again after changing it.
+- **Re-ranking is off in the image.** The API container cannot download models at run time, so `RERANK=true` first needs a build with `PRELOAD_RERANKER=1` (see the `Dockerfile`).
+
+Useful commands:
+
+```bash
+docker compose ps             # are both containers healthy?
+docker compose logs -f api    # live API logs
+docker compose down           # stop (keeps the database)
+```
+
+**Status:** both containers run and answer policy questions on my Windows PC. The app is not deployed online yet. More detail is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## API
 
@@ -267,7 +312,7 @@ The database enforces its own rules: `UNIQUE` request ids, one rating per questi
 
 ## Observability
 
-Every request gets a 12-character id, returned in the `X-Request-ID` header and stamped on every log line from that request. Logs are one JSON object per line, written to the terminal and to a rotating file (`logs/app.log`):
+Every request gets a 12-character id, returned in the `X-Request-ID` header and stamped on every log line from that request. Logs are one JSON object per line, written to the terminal and to a rotating file (`logs/app.log`). In Docker they go to the terminal only.
 
 ```json
 {"event": "retrieval", "request_id": "caa0fa747511", "retrieval_ms": 118, "top_score": 0.61, "results": 2, "above_cutoff": 1, "question_chars": 25}
@@ -386,7 +431,12 @@ uv run pytest
 
 Key tests were also checked by deliberately breaking the code (for example removing the admin check or the ownership check) to confirm they fail.
 
-GitHub Actions runs the tests on every push and pull request (see the badge above).
+GitHub Actions runs two jobs on every push and pull request (see the badge above):
+
+1. **`pytest`** runs the 117 tests.
+2. **`docker`** runs only if the tests pass. It builds both images, starts them with fake keys and waits until both are healthy. It then checks that `/ask` returns 401 without a key, that admin endpoints return 403 for a normal user, that the API does not run as root, that no `.env` is in the API image, and that the database is writable.
+
+The `docker` job does not ask a real question, because it has no real OpenAI or Pinecone keys.
 
 ## Limitations
 
@@ -398,7 +448,9 @@ GitHub Actions runs the tests on every push and pull request (see the badge abov
 - **API keys have no expiry or revocation screen.** They are rotated by changing the environment and restarting.
 - **The refusal count is a lower bound.** Only cutoff refusals are recorded as refused. If the LLM itself says "I don't know" for a question that passed the cutoff, it is not counted.
 - **Data retention is a function, not a schedule.** `delete_older_than(days)` exists but nothing runs it automatically yet.
-- **SQLite needs a persistent disk.** Hosts that wipe local files on restart would reset the database.
+- **Not deployed online yet.** It runs locally in Docker. No host is chosen, and memory use has not been measured.
+- **SQLite needs a persistent disk.** Docker Compose uses a volume for this. Hosts that wipe local files on restart would reset the database.
+- **Docker package versions are ranges, not exact pins**, so a later build can install newer versions.
 - **Single-turn.** Each question is answered on its own; the conversation history is not sent to the model.
 - **English only**, and text PDFs only (scanned images would need OCR).
 - **Retrieval is plain vector search by default.** Hybrid search and re-ranking are built and switchable, but they showed no gain on this small, easy question set and add latency, so they are off. Unusual wording can still fall below the cutoff, and the benchmark is too small to say whether hybrid search would help on a larger document.
@@ -412,7 +464,8 @@ GitHub Actions runs the tests on every push and pull request (see the badge abov
 - [x] Structured logging, request ids, latency and token usage
 - [x] Database for query logs and user feedback
 - [x] API-key authentication, admin role and rate limiting
-- [ ] Docker and cloud deployment (HTTPS, secrets management, persistent storage)
+- [x] Docker images, Docker Compose and a CI job that builds and checks them
+- [ ] Cloud deployment (HTTPS, secrets management, persistent storage)
 - [ ] Cost and latency measurements with response caching
 - [ ] Per-user login, API-key management with expiry and revocation
 - [x] Hybrid search and re-ranking, benchmarked against the evaluation set (no gain here, so off by default)
