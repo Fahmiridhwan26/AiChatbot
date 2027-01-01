@@ -22,3 +22,51 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: pytest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create a throwaway .env (fake keys, only for this test run)
+        run: |
+          printf '%s\n' \
+            'OPENAI_API_KEY=ci-not-a-real-key' \
+            'PINECONE_API_KEY=ci-not-a-real-key' \
+            'API_KEYS=streamlit:user:ci-streamlit-key,admin:admin:ci-admin-key' \
+            'API_KEY=ci-streamlit-key' > .env
+
+      - name: Build both images and start them (waits until both are healthy)
+        run: docker compose up -d --build --wait --wait-timeout 600
+
+      - name: Check the API
+        run: |
+          curl -fsS http://localhost:8000/health
+          echo
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/ask -H 'Content-Type: application/json' -d '{"question":"hello there"}')" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/admin/stats -H 'X-API-Key: ci-streamlit-key')" = "403"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/admin/stats -H 'X-API-Key: ci-admin-key')" = "200"
+          curl -fsS http://localhost:8000/admin/stats -H 'X-API-Key: ci-admin-key'
+          echo
+
+      - name: Check the container is set up safely
+        run: |
+          test "$(docker compose exec -T api id -u)" = "10001"                 # not running as root
+          docker compose exec -T api sh -c 'test ! -e /app/.env'               # no secrets baked into the image
+          docker compose exec -T api sh -c 'test ! -d /app/tests'              # no tests in the image
+          docker compose exec -T api python -c "import db; db.save_query('aaaaaaaaaaaa', 'q', 'a', [], 1); print(db.get_stats())"   # database is writable
+
+      - name: Check the Streamlit app
+        run: curl -fsS http://localhost:8501/_stcore/health
+
+      - name: Show image sizes
+        run: docker images
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose logs --tail 100
+
+      - name: Stop everything
+        if: always()
+        run: docker compose down -v

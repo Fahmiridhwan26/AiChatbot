@@ -1,0 +1,9 @@
+# Runtime packages for the API image. PyTorch is installed first, CPU-only, in the Dockerfile.
+# After this works, pin exact versions from your own environment (uv pip freeze).
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.7,<3
+pinecone>=7.3,<8
+openai>=1.40
+python-dotenv>=1.0
+sentence-transformers>=3.0

@@ -1,4 +1,5 @@
 import logging
+import os
 import sqlite3
 import time
 import uuid
@@ -15,7 +16,8 @@ from llm import ChatbotError, answer_question
 from logging_setup import request_id_var, setup_logging
 from store import get_index
 
-setup_logging()
+# In a container, logs go to the terminal only (LOG_FILE is set to empty there)
+setup_logging(level=os.getenv("LOG_LEVEL", "INFO"), log_file=os.getenv("LOG_FILE", "logs/app.log") or None)
 logger = logging.getLogger("policy-api")
 
 app = FastAPI(title="Policy Chatbot API", version="1.3.0")

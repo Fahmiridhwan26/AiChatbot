@@ -1,0 +1,28 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env                      # OPENAI_API_KEY, PINECONE_API_KEY, API_KEYS
+    volumes:
+      - chatbot-data:/app/data          # the SQLite database survives restarts
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    environment:
+      API_URL: http://api:8000          # containers reach each other by service name
+      API_KEY: ${API_KEY:?Set API_KEY in your .env file}
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy      # wait until the API answers /health
+    restart: unless-stopped
+
+volumes:
+  chatbot-data:
