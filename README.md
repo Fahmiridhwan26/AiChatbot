@@ -6,6 +6,10 @@ A question-answering chatbot that answers employee questions **only from a compa
 
 It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **117 automated tests** run on every push. Both parts run in **Docker** and start together with one command.
 
+<p align="center">
+  <img src="assets/chat-screenshot.png" alt="The chat page answering a question about medical leave days, with the policy section it used shown under Sources" width="700">
+</p>
+
 > **About the data:** the policy document is a synthetic HR manual for a made-up company ("ABC Technologies Sdn. Bhd."), written to resemble a real policy handbook. No real company data is used.
 
 ---
@@ -78,6 +82,7 @@ flowchart LR
 ├── debug.py             Step-by-step diagnostic for one question
 ├── eval_set.json        26 evaluation questions
 ├── docs/                Source documents
+├── assets/              Screenshot used in this README
 ├── Dockerfile           API image
 ├── Dockerfile.ui        Streamlit image
 ├── docker-compose.yml   Starts both containers and keeps the database in a volume
