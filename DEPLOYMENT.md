@@ -49,7 +49,7 @@ docker compose down -v                   # stop and DELETE the database volume
 
 ## Choosing a host
 
-Two properties of this app decide the choice: it needs **a disk that survives restarts** (SQLite) and **enough RAM** to hold PyTorch and the embedding model. I have not measured the RAM. Run `docker stats` locally and compare it with the plan you are considering.
+Two properties of this app decide the choice: it needs **a disk that survives restarts** (SQLite) and **enough RAM** to hold PyTorch and the embedding model. Measured with `docker stats` on my PC while almost idle: 388.5 MiB for the API and 70.3 MiB for the UI. Use goes up while answering questions, so I would give the API about 1 GB. I chose to run this project locally, so these hosts are options I compared, not where it runs.
 
 | Host | What I checked | Fit |
 |---|---|---|

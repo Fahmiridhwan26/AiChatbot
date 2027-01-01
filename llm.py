@@ -74,6 +74,7 @@ def answer_question(question, index):
             ],
             temperature=0.2,
             max_tokens=300,
+            timeout=8,
         )
         answer = response.choices[0].message.content.strip()
     except OpenAIError as e:
