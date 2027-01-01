@@ -4,7 +4,7 @@
 
 A question-answering chatbot that answers employee questions **only from a company policy PDF**, and shows the exact policy sections it used. It refuses questions the policy does not cover instead of making up an answer.
 
-It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with a **26-question evaluation set** and an LLM judge, and **117 automated tests** run on every push. Both parts run in **Docker** and start together with one command.
+It is a small but complete service: a **FastAPI backend** (API-key authentication, rate limiting, structured logging, SQLite storage, user feedback) with a **Streamlit frontend**, **Pinecone** for vector search and **OpenAI** for answer generation. Quality is measured with an LLM judge on **26 tuning questions** and **15 unseen questions** (13 of the 15 passed), and **117 automated tests** run on every push. Both parts run in **Docker** and start together with one command.
 
 <p align="center">
   <img src="assets/chat-screenshot.png" alt="The chat page answering a question about medical leave days, with the policy section it used shown under Sources" width="700">
@@ -80,7 +80,8 @@ flowchart LR
 ├── judge_eval.py        End-to-end answer evaluation with an LLM judge
 ├── benchmark_retrieval.py  Compares dense, BM25, hybrid and hybrid + re-rank
 ├── debug.py             Step-by-step diagnostic for one question
-├── eval_set.json        26 evaluation questions
+├── eval_set.json        26 evaluation questions (used to tune the cutoff)
+├── eval_set_unseen.json  15 harder questions, not used for tuning
 ├── docs/                Source documents
 ├── assets/              Screenshot used in this README
 ├── Dockerfile           API image
@@ -345,7 +346,9 @@ uv run python log_summary.py     # request count, p50 / p95 latency, refusals, t
 
 ## Evaluation
 
-Quality is measured, not assumed. `eval_set.json` has 26 questions:
+Quality is measured, not assumed. There are two question sets: the original 26 questions, which I also used to tune the cutoff, and 15 [unseen questions](#unseen-questions-a-fairer-check) for a fairer check.
+
+`eval_set.json` has 26 questions:
 
 | Type | Count | What it tests |
 |---|---|---|
@@ -359,9 +362,9 @@ Quality is measured, not assumed. `eval_set.json` has 26 questions:
 
 **2. Answer evaluation (`judge_eval.py`)** sends the chatbot's real answers to a second LLM acting as a judge, which scores each answer for *faithfulness* (only claims supported by the retrieved sources) and *correctness* (matches the policy). Near-topic questions pass only if the bot refuses. The judge runs at temperature 0 and returns JSON.
 
-### Results
+### Results on the original 26 questions
 
-Latest run: `min_score = 0.2`, `top_k = 2`, 26 questions.
+Latest run: `min_score = 0.2`, `top_k = 2`.
 
 | Question type | Retrieval check (`evaluate.py`) | Answer check (`judge_eval.py`) |
 |---|---|---|
@@ -392,9 +395,41 @@ uv run python evaluate.py      # retrieval
 uv run python judge_eval.py    # end-to-end answers (uses the OpenAI API)
 ```
 
+### Unseen questions: a fairer check
+
+The 20/20 above comes from the same questions the cutoff was tuned on, so it can look better than it really is. `eval_set_unseen.json` has 15 harder questions that were not used for tuning. They use everyday words instead of the policy's words, and some sound like HR topics the policy does not cover. An AI assistant (Claude) wrote them after reading the policy, and I ran them. The settings were not changed (`min_score = 0.2`, `top_k = 2`), and no question was removed after seeing the score.
+
+**Overall: 13 of 15 passed the answer check.**
+
+| Question type | Retrieval check (`evaluate.py`) | Answer check (`judge_eval.py`) |
+|---|---|---|
+| Paraphrase (8) | 7/8 | 6/8 |
+| Conditional (2) | 2/2 | 2/2 |
+| Off-topic (2) | 2/2 refused by the cutoff | 2/2 refused |
+| Near-topic (3) | not scored (all 3 passed the cutoff, so the LLM had to refuse) | 3/3 refused |
+
+| Overall metric | Original questions | Unseen questions |
+|---|---|---|
+| Correct chunk retrieved (answerable questions) | 20/20 | 9/10 |
+| Correct chunk ranked first | 20/20 | 6/10 |
+| Faithful answers (answerable questions) | 20/20 | 8/10 |
+| Correct answers (answerable questions) | 20/20 | 9/10 |
+
+The two failures:
+
+- **"I left my work phone in a taxi. What should I do?"** Retrieval missed the right section. The policy says "lost company devices" in the IT section, but that section was not in the top 2 (the top result was the Work From Home Policy, score 0.26). The bot replied "I don't know" and did not invent an answer.
+- **"I paid RM400 for new glasses. How much of that will the insurance cover?"** The bot gave the right limit, RM200. The judge marked it correct but not faithful, because the answer said RM200 would be covered without mentioning eligibility checks or exclusions. I kept the judge's verdict.
+
+The right section was ranked first for only 6 of 10 questions, so sending the top 2 sections to the LLM matters: 3 more were found at rank 2. Fifteen questions is still a small test, and no question needs two policy sections to answer.
+
+```bash
+uv run python evaluate.py --eval-set eval_set_unseen.json
+uv run python judge_eval.py --eval-set eval_set_unseen.json
+```
+
 ### Retrieval experiment: hybrid search and re-ranking
 
-I tested whether three upgrades improve retrieval over plain vector search, using the same 20 answerable questions and the live index (`benchmark_retrieval.py`; each question timed 3 times):
+I tested whether three upgrades improve retrieval over plain vector search, using the original 20 answerable questions and the live index (`benchmark_retrieval.py`; each question timed 3 times):
 
 1. **Dense** (the original): MiniLM embeddings, cosine similarity in Pinecone.
 2. **BM25 only**: keyword search over the same chunks.
@@ -412,7 +447,7 @@ I tested whether three upgrades improve retrieval over plain vector search, usin
 
 The cross-encoder's scores are raw values, not 0 to 1. The lowest score for a correct chunk was -7.1 and the highest for an off-topic question was -10.9. They separate, but with only 3 off-topic questions that is too little evidence to set `RERANK_MIN_SCORE`, so it is left off.
 
-**How far to trust this.** The corpus is 15 chunks and the 20 questions are fairly easy (a ceiling effect), so this shows hybrid search is not needed *here*, not that it never helps. Timings come from one run on one laptop and include the network round trip to Pinecone. Re-testing needs a larger document and harder, unseen questions (exact figures, unusual wording, questions that mix two topics); `benchmark_retrieval.py --eval-set` accepts such a file.
+**How far to trust this.** The corpus is 15 chunks and the 20 questions are fairly easy (a ceiling effect), so this shows hybrid search is not needed *here*, not that it never helps. Timings come from one run on one laptop and include the network round trip to Pinecone. The 15 unseen questions have not been run through this benchmark yet (`benchmark_retrieval.py --eval-set` accepts the file). A fuller re-test also needs a larger document and questions that mix two topics.
 
 **Design choices in the implementation.**
 - The refusal cutoff (`0.2`) still uses cosine similarity. A chunk found only by BM25 gets its cosine computed locally, so no low-relevance chunk reaches the LLM just because it matched a keyword.
@@ -457,8 +492,8 @@ The `docker` job does not ask a real question, because it has no real OpenAI or 
 
 ## Limitations
 
-- **Small and synthetic.** One 5-page made-up policy and 26 questions. Results show the pipeline works, not that it generalises to a large real document set.
-- **The cutoff was tuned on the same questions it is scored on.** That slightly overstates the result. A fresh set of unseen questions is needed for a fair check.
+- **Small and synthetic.** One 5-page made-up policy and 41 questions in two sets. Results show the pipeline works, not that it generalises to a large real document set.
+- **The cutoff was tuned on the same questions it is scored on.** That overstates the result for the original 26 questions. On 15 unseen questions, 13 passed, and the right section was found for 9 of the 10 answerable ones.
 - **The judge is an LLM.** It can be wrong or biased, especially when it is the same model family as the chatbot. Its verdicts should be spot-checked by hand.
 - **No per-person login.** The API uses keys for applications, not users. Anyone who can open the Streamlit page can ask questions, and they share one rate-limit bucket. Real user accounts (OAuth or single sign-on) are not built.
 - **The rate limiter is in memory.** It resets on restart, and several server processes would count separately. Production would use a shared store such as Redis.
@@ -489,7 +524,7 @@ The planned features are built:
 
 **What I would improve next**
 
-- A larger, harder, unseen question set, to test the cutoff and hybrid retrieval fairly
+- Test whether hybrid search or re-ranking finds the section missed in the unseen questions, then confirm any change on a new set of questions
 - Response caching, with cost and latency measured before and after
 
 **Needed for real company use, but not planned here**
