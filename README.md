@@ -131,13 +131,18 @@ API_KEY=KEY_ONE
 RATE_LIMIT_PER_MINUTE=20
 
 # Optional retrieval settings (these defaults are the plain dense-vector pipeline)
-RETRIEVAL_MODE=dense        # dense | hybrid  (bm25 exists for benchmarking only)
-RERANK=false                # true = cross-encoder re-ranking
-RRF_K=60                    # Reciprocal Rank Fusion constant
-DENSE_CANDIDATES=10         # chunks fetched when fusing or re-ranking
+# dense or hybrid (bm25 exists for benchmarking only)
+RETRIEVAL_MODE=dense
+# true = cross-encoder re-ranking
+RERANK=false
+# Reciprocal Rank Fusion constant
+RRF_K=60
+# Chunks fetched when fusing or re-ranking
+DENSE_CANDIDATES=10
 BM25_CANDIDATES=10
 RERANK_CANDIDATES=8
-RERANK_MIN_SCORE=           # empty = off
+# Empty = off
+RERANK_MIN_SCORE=
 ```
 
 Put your PDF (or `.txt` files) in `docs/`, then build the index:
@@ -190,7 +195,14 @@ docker compose logs -f api    # live API logs
 docker compose down           # stop (keeps the database)
 ```
 
-**Status:** both containers run and answer policy questions on my Windows PC. The app is not deployed online yet. More detail is in [DEPLOYMENT.md](DEPLOYMENT.md).
+**Memory use** on my Windows PC, from one `docker stats` reading (not a load test):
+
+| Container | Memory |
+|---|---|
+| `api` (FastAPI + embedding model) | 388.5 MiB |
+| `ui` (Streamlit) | 70.3 MiB |
+
+**Status:** both containers run and answer policy questions on my PC. This is a portfolio project, so I run it locally and chose not to host it online. Notes on what hosting would need are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## API
 
@@ -448,14 +460,17 @@ The `docker` job does not ask a real question, because it has no real OpenAI or 
 - **API keys have no expiry or revocation screen.** They are rotated by changing the environment and restarting.
 - **The refusal count is a lower bound.** Only cutoff refusals are recorded as refused. If the LLM itself says "I don't know" for a question that passed the cutoff, it is not counted.
 - **Data retention is a function, not a schedule.** `delete_older_than(days)` exists but nothing runs it automatically yet.
-- **Not deployed online yet.** It runs locally in Docker. No host is chosen, and memory use has not been measured.
+- **Runs locally only.** There is no public demo link. It has not been load tested, and the memory figures above are a single reading.
+- **Prompt injection is not tested.** The prompt tells the model to use only the policy excerpts, but no test tries to trick it into ignoring that.
 - **SQLite needs a persistent disk.** Docker Compose uses a volume for this. Hosts that wipe local files on restart would reset the database.
 - **Docker package versions are ranges, not exact pins**, so a later build can install newer versions.
 - **Single-turn.** Each question is answered on its own; the conversation history is not sent to the model.
 - **English only**, and text PDFs only (scanned images would need OCR).
 - **Retrieval is plain vector search by default.** Hybrid search and re-ranking are built and switchable, but they showed no gain on this small, easy question set and add latency, so they are off. Unusual wording can still fall below the cutoff, and the benchmark is too small to say whether hybrid search would help on a larger document.
 
-## Roadmap
+## Project status
+
+The planned features are built:
 
 - [x] RAG pipeline with source citations
 - [x] FastAPI backend with validation and error handling
@@ -464,12 +479,18 @@ The `docker` job does not ask a real question, because it has no real OpenAI or 
 - [x] Structured logging, request ids, latency and token usage
 - [x] Database for query logs and user feedback
 - [x] API-key authentication, admin role and rate limiting
-- [x] Docker images, Docker Compose and a CI job that builds and checks them
-- [ ] Cloud deployment (HTTPS, secrets management, persistent storage)
-- [ ] Cost and latency measurements with response caching
-- [ ] Per-user login, API-key management with expiry and revocation
 - [x] Hybrid search and re-ranking, benchmarked against the evaluation set (no gain here, so off by default)
-- [ ] A larger, harder, unseen question set to re-test hybrid retrieval
+- [x] Docker images, Docker Compose and a CI job that builds and checks them
+
+**What I would improve next**
+
+- A larger, harder, unseen question set, to test the cutoff and hybrid retrieval fairly
+- Response caching, with cost and latency measured before and after
+
+**Needed for real company use, but not planned here**
+
+- Online hosting with HTTPS, secrets management and persistent storage
+- Per-user login, and API keys that can expire or be revoked
 
 ## How this was built
 
