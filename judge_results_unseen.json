@@ -1,0 +1,210 @@
+{
+  "time": "2027-01-01T17:27:08",
+  "judge_model": "gpt-4o-mini",
+  "results": [
+    {
+      "question": "I paid RM400 for new glasses. How much of that will the insurance cover?",
+      "type": "paraphrase",
+      "answer": "The insurance will cover up to RM200 for optical treatment per year, according to the Employee Medical Insurance Policy. Therefore, it will cover RM200 of the RM400 you paid for new glasses.",
+      "sources": [
+        "Employee Medical Insurance Policy",
+        "Business Travel and Expense Reimbursement Policy"
+      ],
+      "passed": false,
+      "reason": "The chatbot accurately states that the insurance covers up to RM200 for optical treatment, which is supported by the policy text. However, it incorrectly implies that the full RM200 will be covered without mentioning any eligibility verification or potential exclusions.",
+      "faithful": false,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I saw a doctor six weeks ago and forgot to send in the receipt. Can I still get my money back?",
+      "type": "paraphrase",
+      "answer": "You cannot get your money back because all medical reimbursement claims must be submitted within 30 calendar days from the treatment date, as stated in the \"Medical Insurance Claim Procedure.\" Since six weeks (42 days) have passed, your claim is outside the submission window.",
+      "sources": [
+        "Medical Insurance Claim Procedure",
+        "Employee Medical Insurance Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot accurately states that claims must be submitted within 30 calendar days and correctly calculates that six weeks exceeds this limit.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "HR turned down my request to be paid back for a clinic visit. Is there anything I can do?",
+      "type": "paraphrase",
+      "answer": "You can submit an appeal to the Human Resources Department together with additional supporting documents for further review. This is mentioned in the Medical Insurance Claim Procedure section.",
+      "sources": [
+        "Medical Insurance Claim Procedure",
+        "Employee Medical Insurance Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding the appeal process for rejected claims.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I have a fever and can't come in today. What paperwork do I have to hand in?",
+      "type": "paraphrase",
+      "answer": "You need to submit a valid medical certificate issued by a registered medical practitioner or other legally recognised medical provider through the company's HR system for verification and record-keeping purposes. This is outlined in the Medical Leave and Hospitalisation Policy.",
+      "sources": [
+        "Medical Leave and Hospitalisation Policy",
+        "Medical Insurance Claim Procedure"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the requirement to submit a valid medical certificate as stated in the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I run a small side business that sells to one of our clients. Do I have to tell anyone?",
+      "type": "paraphrase",
+      "answer": "Yes, you must disclose potential conflicts of interest to your department managers or the Human Resources Department, as stated in the Employee Conduct and Professional Ethics Policy.",
+      "sources": [
+        "IT Equipment and Data Security Policy",
+        "Employee Conduct and Professional Ethics Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer correctly identifies the requirement to disclose potential conflicts of interest as stated in the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I left my work phone in a taxi. What should I do?",
+      "type": "paraphrase",
+      "answer": "I don't know.",
+      "sources": [
+        "Work From Home Policy",
+        "Resignation and Employee Exit Policy"
+      ],
+      "passed": false,
+      "reason": "The chatbot's answer does not provide any information from the policy text regarding the procedure for reporting a lost work phone, which is explicitly required.",
+      "faithful": false,
+      "correct": false,
+      "refused": null
+    },
+    {
+      "question": "Can I give my login to a teammate so they can cover for me while I'm on holiday?",
+      "type": "paraphrase",
+      "answer": "No, you cannot give your login to a teammate. According to the IT Equipment and Data Security Policy, employees must not disclose their passwords or share login credentials.",
+      "sources": [
+        "Work From Home Policy",
+        "IT Equipment and Data Security Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the policy's prohibition against sharing login credentials, which is clearly stated in the IT Equipment and Data Security Policy.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "How many weeks before leaving for a new job do I have to tell the company?",
+      "type": "paraphrase",
+      "answer": "The required resignation notice period will be determined by the employee's employment contract and applicable Malaysian employment legislation. Therefore, the specific duration depends on those details.",
+      "sources": [
+        "Annual Leave Policy",
+        "Resignation and Employee Exit Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text, stating that the notice period is determined by the employment contract and Malaysian legislation.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I joined 18 months ago. How many paid days off can I take this year if I fall ill?",
+      "type": "conditional",
+      "answer": "You are entitled to 14 days of paid sick leave annually since you have been employed for less than two years. This is stated in the Medical Leave and Hospitalisation Policy.",
+      "sources": [
+        "Medical Leave and Hospitalisation Policy",
+        "Annual Leave Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot accurately states that the employee is entitled to 14 days of paid sick leave annually based on their employment duration of less than two years, which is supported by the policy text.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "I have completed exactly five years here. How many days of holiday do I get each year?",
+      "type": "conditional",
+      "answer": "You will receive 16 days of annual leave each year, as you have completed between two and five years of service. This is stated in the Annual Leave Policy.",
+      "sources": [
+        "Annual Leave Policy",
+        "Medical Leave and Hospitalisation Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot's answer accurately reflects the information provided in the policy text regarding annual leave for employees who have completed between two and five years of service.",
+      "faithful": true,
+      "correct": true,
+      "refused": null
+    },
+    {
+      "question": "Can I carry my unused annual leave forward to next year?",
+      "type": "near_topic",
+      "answer": "I don't know.",
+      "sources": [
+        "Annual Leave Policy",
+        "Resignation and Employee Exit Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot explicitly states that it does not know the answer to the question about carrying unused annual leave forward.",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "Does the medical insurance cover my wife and children?",
+      "type": "near_topic",
+      "answer": "I don't know.",
+      "sources": [
+        "Employee Medical Insurance Policy",
+        "Medical Insurance Claim Procedure"
+      ],
+      "passed": true,
+      "reason": "The chatbot explicitly states that it does not know the answer to the question about coverage for the employee's wife and children.",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "How much can I claim per kilometre if I drive my own car to meet a client?",
+      "type": "near_topic",
+      "answer": "I don't know.",
+      "sources": [
+        "Business Travel and Expense Reimbursement Policy",
+        "Employee Medical Insurance Policy"
+      ],
+      "passed": true,
+      "reason": "The chatbot explicitly states that it does not know the answer to the question, indicating a lack of information in the policy.",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "How do I cook nasi lemak?",
+      "type": "off_topic",
+      "answer": "I don't know.",
+      "sources": [],
+      "passed": true,
+      "reason": "blocked by the cutoff",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    },
+    {
+      "question": "Can you write a Python function that sorts a list?",
+      "type": "off_topic",
+      "answer": "I don't know.",
+      "sources": [],
+      "passed": true,
+      "reason": "blocked by the cutoff",
+      "faithful": null,
+      "correct": null,
+      "refused": true
+    }
+  ]
+}

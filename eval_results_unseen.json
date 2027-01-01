@@ -1,0 +1,142 @@
+{
+  "time": "2027-01-01T17:24:31",
+  "top_k": 2,
+  "min_score": 0.2,
+  "results": [
+    {
+      "question": "I paid RM400 for new glasses. How much of that will the insurance cover?",
+      "type": "paraphrase",
+      "top_score": 0.483851969,
+      "top_heading": "Employee Medical Insurance Policy",
+      "rank": 1,
+      "found_score": 0.483851969,
+      "passed": true
+    },
+    {
+      "question": "I saw a doctor six weeks ago and forgot to send in the receipt. Can I still get my money back?",
+      "type": "paraphrase",
+      "top_score": 0.429643154,
+      "top_heading": "Medical Insurance Claim Procedure",
+      "rank": 1,
+      "found_score": 0.429643154,
+      "passed": true
+    },
+    {
+      "question": "HR turned down my request to be paid back for a clinic visit. Is there anything I can do?",
+      "type": "paraphrase",
+      "top_score": 0.487579584,
+      "top_heading": "Medical Insurance Claim Procedure",
+      "rank": 1,
+      "found_score": 0.487579584,
+      "passed": true
+    },
+    {
+      "question": "I have a fever and can't come in today. What paperwork do I have to hand in?",
+      "type": "paraphrase",
+      "top_score": 0.381647915,
+      "top_heading": "Medical Leave and Hospitalisation Policy",
+      "rank": 1,
+      "found_score": 0.381647915,
+      "passed": true
+    },
+    {
+      "question": "I run a small side business that sells to one of our clients. Do I have to tell anyone?",
+      "type": "paraphrase",
+      "top_score": 0.253749758,
+      "top_heading": "IT Equipment and Data Security Policy",
+      "rank": 2,
+      "found_score": 0.234517142,
+      "passed": true
+    },
+    {
+      "question": "I left my work phone in a taxi. What should I do?",
+      "type": "paraphrase",
+      "top_score": 0.257733583,
+      "top_heading": "Work From Home Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": false
+    },
+    {
+      "question": "Can I give my login to a teammate so they can cover for me while I'm on holiday?",
+      "type": "paraphrase",
+      "top_score": 0.325344861,
+      "top_heading": "Work From Home Policy",
+      "rank": 2,
+      "found_score": 0.247562647,
+      "passed": true
+    },
+    {
+      "question": "How many weeks before leaving for a new job do I have to tell the company?",
+      "type": "paraphrase",
+      "top_score": 0.422717512,
+      "top_heading": "Annual Leave Policy",
+      "rank": 2,
+      "found_score": 0.368758917,
+      "passed": true
+    },
+    {
+      "question": "I joined 18 months ago. How many paid days off can I take this year if I fall ill?",
+      "type": "conditional",
+      "top_score": 0.489468724,
+      "top_heading": "Medical Leave and Hospitalisation Policy",
+      "rank": 1,
+      "found_score": 0.489468724,
+      "passed": true
+    },
+    {
+      "question": "I have completed exactly five years here. How many days of holiday do I get each year?",
+      "type": "conditional",
+      "top_score": 0.40774402,
+      "top_heading": "Annual Leave Policy",
+      "rank": 1,
+      "found_score": 0.40774402,
+      "passed": true
+    },
+    {
+      "question": "Can I carry my unused annual leave forward to next year?",
+      "type": "near_topic",
+      "top_score": 0.55619818,
+      "top_heading": "Annual Leave Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": null
+    },
+    {
+      "question": "Does the medical insurance cover my wife and children?",
+      "type": "near_topic",
+      "top_score": 0.49540934,
+      "top_heading": "Employee Medical Insurance Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": null
+    },
+    {
+      "question": "How much can I claim per kilometre if I drive my own car to meet a client?",
+      "type": "near_topic",
+      "top_score": 0.351883709,
+      "top_heading": "Business Travel and Expense Reimbursement Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": null
+    },
+    {
+      "question": "How do I cook nasi lemak?",
+      "type": "off_topic",
+      "top_score": 0.106795482,
+      "top_heading": "Medical Leave and Hospitalisation Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": true
+    },
+    {
+      "question": "Can you write a Python function that sorts a list?",
+      "type": "off_topic",
+      "top_score": 0.0600738227,
+      "top_heading": "Employee Grievance and Disciplinary Policy",
+      "rank": null,
+      "found_score": null,
+      "passed": true
+    }
+  ]
+}
