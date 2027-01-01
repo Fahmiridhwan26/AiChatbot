@@ -1,5 +1,5 @@
+import argparse
 import os
-import sys
 import json
 from collections import defaultdict
 from datetime import datetime
@@ -7,7 +7,7 @@ from datetime import datetime
 from openai import OpenAI, OpenAIError
 
 from chunker import chunk_documents
-from evaluate import ANSWERABLE, load_eval_set
+from evaluate import ANSWERABLE, load_eval_set, results_path
 from llm import ChatbotError, answer_question
 from loader import load_all_documents
 from store import get_index
@@ -120,14 +120,19 @@ def judge_item(client, item, answer, sources, gold):
 
 if __name__ == "__main__":
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    eval_set = load_eval_set(os.path.join(BASE_DIR, "eval_set.json"))
+    parser = argparse.ArgumentParser(description="Judge the chatbot's real answers")
+    parser.add_argument("types", nargs="*", help="run only these question types (default: all)")
+    parser.add_argument("--eval-set", default="eval_set.json", help="which question file to run")
+    args = parser.parse_args()
+
+    eval_set_path = os.path.join(BASE_DIR, args.eval_set)
+    eval_set = load_eval_set(eval_set_path)
     if not eval_set:
         raise SystemExit("No test questions to run.")
 
     # Optional: python judge_eval.py conditional near_topic   (run only those types)
-    wanted = sys.argv[1:]
-    if wanted:
-        eval_set = [item for item in eval_set if item["type"] in wanted]
+    if args.types:
+        eval_set = [item for item in eval_set if item["type"] in args.types]
     if not os.getenv("OPENAI_API_KEY"):
         from dotenv import load_dotenv
         load_dotenv()
@@ -170,7 +175,8 @@ if __name__ == "__main__":
         print(f"Faithful answers (answerable): {sum(r['faithful'] for r in answerable)}/{len(answerable)}")
         print(f"Correct answers (answerable):  {sum(bool(r['correct']) for r in answerable)}/{len(answerable)}")
 
-    with open(os.path.join(BASE_DIR, "judge_results.json"), "w", encoding="utf-8") as f:
+    output_path = results_path(eval_set_path, "judge_results")
+    with open(output_path, "w", encoding="utf-8") as f:
         json.dump({"time": datetime.now().isoformat(timespec="seconds"), "judge_model": JUDGE_MODEL,
                    "results": records}, f, indent=2)
-    print("\nSaved details to judge_results.json")
+    print(f"\nSaved details to {os.path.basename(output_path)}")

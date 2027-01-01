@@ -1,3 +1,4 @@
+import argparse
 import os
 import json
 from collections import defaultdict
@@ -24,6 +25,13 @@ def load_eval_set(path):
     except json.JSONDecodeError as e:
         print(f"Error: {path} is not valid JSON -> {e}")
         return []
+
+
+def results_path(eval_set_path, prefix):
+    """Give each question file its own results file, so one run never overwrites another.
+    eval_set.json -> eval_results.json, eval_set_unseen.json -> eval_results_unseen.json"""
+    folder, name = os.path.split(eval_set_path)
+    return os.path.join(folder, prefix + name.removeprefix("eval_set"))
 
 
 def validate_eval_set(eval_set, chunks):
@@ -97,7 +105,12 @@ def describe(outcome):
 
 if __name__ == "__main__":
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    eval_set = load_eval_set(os.path.join(BASE_DIR, "eval_set.json"))
+    parser = argparse.ArgumentParser(description="Check retrieval against the live index")
+    parser.add_argument("--eval-set", default="eval_set.json", help="which question file to run")
+    args = parser.parse_args()
+
+    eval_set_path = os.path.join(BASE_DIR, args.eval_set)
+    eval_set = load_eval_set(eval_set_path)
     if not eval_set:
         raise SystemExit("No test questions to run.")
 
@@ -148,6 +161,7 @@ if __name__ == "__main__":
         "min_score": min_score,
         "results": outcomes,
     }
-    with open(os.path.join(BASE_DIR, "eval_results.json"), "w", encoding="utf-8") as f:
+    output_path = results_path(eval_set_path, "eval_results")
+    with open(output_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print("\nSaved details to eval_results.json")
+    print(f"\nSaved details to {os.path.basename(output_path)}")
