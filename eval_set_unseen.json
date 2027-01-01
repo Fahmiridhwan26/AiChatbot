@@ -1,0 +1,17 @@
+[
+  {"question": "I paid RM400 for new glasses. How much of that will the insurance cover?", "type": "paraphrase", "must_contain": "optical treatment is limited to RM200 per year"},
+  {"question": "I saw a doctor six weeks ago and forgot to send in the receipt. Can I still get my money back?", "type": "paraphrase", "must_contain": "within 30 calendar days from the treatment date"},
+  {"question": "HR turned down my request to be paid back for a clinic visit. Is there anything I can do?", "type": "paraphrase", "must_contain": "may submit an appeal to the Human Resources Department"},
+  {"question": "I have a fever and can't come in today. What paperwork do I have to hand in?", "type": "paraphrase", "must_contain": "A valid medical certificate issued by a registered medical practitioner"},
+  {"question": "I run a small side business that sells to one of our clients. Do I have to tell anyone?", "type": "paraphrase", "must_contain": "disclose potential conflicts of interest"},
+  {"question": "I left my work phone in a taxi. What should I do?", "type": "paraphrase", "must_contain": "lost company devices"},
+  {"question": "Can I give my login to a teammate so they can cover for me while I'm on holiday?", "type": "paraphrase", "must_contain": "must not disclose their passwords, share login credentials"},
+  {"question": "How many weeks before leaving for a new job do I have to tell the company?", "type": "paraphrase", "must_contain": "The required resignation notice period will be determined by"},
+  {"question": "I joined 18 months ago. How many paid days off can I take this year if I fall ill?", "type": "conditional", "must_contain": "14 days of paid sick leave annually"},
+  {"question": "I have completed exactly five years here. How many days of holiday do I get each year?", "type": "conditional", "must_contain": "between two and five years of service receive 16 days annually"},
+  {"question": "Can I carry my unused annual leave forward to next year?", "type": "near_topic"},
+  {"question": "Does the medical insurance cover my wife and children?", "type": "near_topic"},
+  {"question": "How much can I claim per kilometre if I drive my own car to meet a client?", "type": "near_topic"},
+  {"question": "How do I cook nasi lemak?", "type": "off_topic"},
+  {"question": "Can you write a Python function that sorts a list?", "type": "off_topic"}
+]
